@@ -16,6 +16,7 @@ import time
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 import numpy as np
+from PIL import Image
 import torch
 import yaml
 
@@ -787,7 +788,7 @@ def main() -> int:
     parser.add_argument("--models-config", default="configs/models.yaml")
     parser.add_argument("--results-dir", default="results")
     parser.add_argument("--max-wall-sec", type=float, default=2400.0)
-    parser.add_argument("--resume", action="store_true", default=True)
+    parser.add_argument("--resume", action=argparse.BooleanOptionalAction, default=True)
     args = parser.parse_args()
     return run_experiment(args)
 

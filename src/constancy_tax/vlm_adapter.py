@@ -88,9 +88,12 @@ class VLMAdapter:
                 if hasattr(img_proc, "min_patches"):
                     img_proc.min_patches = 1
 
-        dtype = torch.bfloat16 if self.device.type == "cuda" else torch.float32
+        if self.device.type == "cuda":
+            self.model_dtype = torch.bfloat16 if torch.cuda.is_bf16_supported() else torch.float16
+        else:
+            self.model_dtype = torch.float32
         load_kwargs: Dict[str, Any] = {
-            "torch_dtype": dtype,
+            "torch_dtype": self.model_dtype,
             "attn_implementation": "sdpa",
             "device_map": "auto" if self.device.type == "cuda" else None,
         }
@@ -110,6 +113,10 @@ class VLMAdapter:
         self.model.eval()
         if self.device.type != "cuda":
             self.model.to(self.device)
+        # Calibrate mapper token count once on a dummy image (prevents lazy LLaVA-OV layout flip!)
+        dummy_img = Image.new("RGB", (self.image_size, self.image_size), (128, 128, 128))
+        dummy_inputs = self.prepare_inputs(dummy_img, "Describe.")
+        self.find_visual_token_span(dummy_inputs["input_ids"])
 
     @property
     def decoder_layers(self) -> nn.ModuleList:
@@ -135,7 +142,14 @@ class VLMAdapter:
 
     @property
     def vision_module(self) -> nn.Module:
-        for chain in [("model", "visual"), ("visual",), ("vision_tower",), ("vision_model",)]:
+        for chain in [
+            ("model", "visual"),
+            ("model", "vision_tower"),
+            ("model", "vision_model"),
+            ("visual",),
+            ("vision_tower",),
+            ("vision_model",),
+        ]:
             obj = self.model
             ok = True
             for attr in chain:
@@ -173,7 +187,7 @@ class VLMAdapter:
             text = self.processor.apply_chat_template(
                 messages, tokenize=False, add_generation_prompt=True
             )
-            return text + "Answer: "
+            return text + "Answer:"
         if self.family == "internvl3":
             messages = [
                 {
@@ -187,7 +201,7 @@ class VLMAdapter:
             text = self.processor.apply_chat_template(
                 messages, tokenize=False, add_generation_prompt=True
             )
-            return text + "Answer: "
+            return text + "Answer:"
         if self.family == "llava_onevision":
             messages = [
                 {
@@ -201,7 +215,7 @@ class VLMAdapter:
             text = self.processor.apply_chat_template(
                 messages, tokenize=False, add_generation_prompt=True
             )
-            return text + "Answer: "
+            return text + "Answer:"
         if self.family == "pixtral":
             messages = [
                 {
@@ -218,7 +232,7 @@ class VLMAdapter:
                 )
             except Exception:
                 text = f"<s>[INST][IMG]\n{question}[/INST]"
-            return text + "Answer: "
+            return text + "Answer:"
         raise ValueError(f"Unsupported family: {self.family}")
 
     def prepare_inputs(self, image: Image.Image, question: str) -> Dict[str, Any]:
@@ -253,27 +267,25 @@ class VLMAdapter:
             if isinstance(val, int):
                 vis_token_ids.add(val)
 
+        unk_id = getattr(self.tokenizer, "unk_token_id", None)
+        def _add_tok(tok_str: str) -> None:
+            tid = self.tokenizer.convert_tokens_to_ids(tok_str)
+            if isinstance(tid, int) and tid >= 0 and tid != unk_id:
+                vis_token_ids.add(tid)
+
         # Pixtral includes [IMG], [IMG_BREAK], [IMG_END] as contiguous visual sequence!
         if self.family == "pixtral":
             for tok_str in ("[IMG]", "[IMG_BREAK]", "[IMG_END]"):
-                tid = self.tokenizer.convert_tokens_to_ids(tok_str)
-                if isinstance(tid, int) and tid >= 0:
-                    vis_token_ids.add(tid)
+                _add_tok(tok_str)
         elif self.family == "internvl3":
             for tok_str in ("<IMG_CONTEXT>", "<image>"):
-                tid = self.tokenizer.convert_tokens_to_ids(tok_str)
-                if isinstance(tid, int) and tid >= 0:
-                    vis_token_ids.add(tid)
+                _add_tok(tok_str)
         elif self.family in ("qwen2_5_vl", "qwen3_vl"):
             for tok_str in ("<|image_pad|>",):
-                tid = self.tokenizer.convert_tokens_to_ids(tok_str)
-                if isinstance(tid, int) and tid >= 0:
-                    vis_token_ids.add(tid)
+                _add_tok(tok_str)
         elif self.family == "llava_onevision":
             for tok_str in ("<image>",):
-                tid = self.tokenizer.convert_tokens_to_ids(tok_str)
-                if isinstance(tid, int) and tid >= 0:
-                    vis_token_ids.add(tid)
+                _add_tok(tok_str)
 
         positions = [i for i, tid in enumerate(ids) if tid in vis_token_ids]
         if not positions:
@@ -283,13 +295,21 @@ class VLMAdapter:
         self.mapper.assert_matches_runtime_token_count(actual_count)
         return vis_start, vis_end
 
-    def resolve_choice_token_id(self, word: str) -> int:
-        """Resolve exact first token ID for forced-choice answer after 'Answer: '."""
-        # Try bare word (since prompt ends with 'Answer: ', next token typically starts without leading space)
-        ids = self.tokenizer.encode(word, add_special_tokens=False)
-        if not ids:
+    def resolve_choice_token_ids(self, word: str) -> List[int]:
+        """Resolve exact candidate first-token IDs (both space-prefixed and bare) after 'Answer:'."""
+        cands: List[int] = []
+        for variant in (f" {word}", word):
+            ids = self.tokenizer.encode(variant, add_special_tokens=False)
+            if ids:
+                tid = int(ids[0])
+                if tid not in cands:
+                    cands.append(tid)
+        if not cands:
             raise ValueError(f"Could not tokenize choice word {word!r}")
-        return int(ids[0])
+        return cands
+
+    def resolve_choice_token_id(self, word: str) -> int:
+        return self.resolve_choice_token_ids(word)[0]
 
     @torch.inference_mode()
     def extract_visual_features(
@@ -345,10 +365,11 @@ class VLMAdapter:
         return {l: (H_A[l], H_B[l]) for l in valid_layers}
 
     @contextmanager
-    def _vit_mask_context(self, vit_mask: torch.Tensor) -> Iterator[None]:
+    def _vit_mask_context(self, vit_mask: torch.Tensor) -> Iterator[Dict[str, int]]:
         """Temporarily inject pre-merge bidirectional ViT mask into vision encoder attention blocks."""
         vit = self.vision_module
         patched: List[Tuple[nn.Module, Any]] = []
+        counter = {"calls": 0}
 
         if self.family in ("qwen2_5_vl", "qwen3_vl"):
             # Patch Qwen2.5-VL / Qwen3-VL ViT attention blocks handling packed cu_seqlens!
@@ -373,32 +394,30 @@ class VLMAdapter:
 
                 def _make_qwen_vit_fwd(mod: nn.Module, orig_fn: Any, is_full: bool):
                     def _fwd(hidden_states: torch.Tensor, cu_seqlens: torch.Tensor, *args: Any, **kwargs: Any):
-                        # Replicate Qwen2.5/Qwen3 ViT QKV projection + RoPE, then call masked packed SDPA
+                        counter["calls"] += 1
                         rotary_pos_emb = kwargs.get("rotary_pos_emb", args[0] if len(args) > 0 else None)
                         position_embeddings = kwargs.get("position_embeddings", args[1] if len(args) > 1 else None)
                         seq_length = hidden_states.shape[0]
-                        qkv = mod.qkv(hidden_states).reshape(seq_length, 3, mod.num_heads, -1).permute(1, 0, 2, 3)
+                        n_heads = getattr(mod, "num_heads", getattr(getattr(mod, "config", None), "num_heads", 16))
+                        qkv = mod.qkv(hidden_states).reshape(seq_length, 3, n_heads, -1).permute(1, 0, 2, 3)
                         q, k, v = qkv.unbind(0)
+                        target_dtype = v.dtype
+                        def _rot_half(x: torch.Tensor) -> torch.Tensor:
+                            x1 = x[..., : x.shape[-1] // 2]
+                            x2 = x[..., x.shape[-1] // 2 :]
+                            return torch.cat((-x2, x1), dim=-1)
                         if position_embeddings is not None:
                             cos, sin = position_embeddings
-                            cos = cos.unsqueeze(1)
-                            sin = sin.unsqueeze(1)
-                            def _rot_half(x: torch.Tensor) -> torch.Tensor:
-                                x1 = x[..., : x.shape[-1] // 2]
-                                x2 = x[..., x.shape[-1] // 2 :]
-                                return torch.cat((-x2, x1), dim=-1)
-                            q = (q * cos) + (_rot_half(q) * sin)
-                            k = (k * cos) + (_rot_half(k) * sin)
+                            cos = cos.unsqueeze(1).float()
+                            sin = sin.unsqueeze(1).float()
+                            q = ((q.float() * cos) + (_rot_half(q.float()) * sin)).to(target_dtype)
+                            k = ((k.float() * cos) + (_rot_half(k.float()) * sin)).to(target_dtype)
                         elif rotary_pos_emb is not None:
                             emb = torch.cat((rotary_pos_emb, rotary_pos_emb), dim=-1)
-                            cos = emb.cos().unsqueeze(1).to(q.dtype)
-                            sin = emb.sin().unsqueeze(1).to(q.dtype)
-                            def _rot_half(x: torch.Tensor) -> torch.Tensor:
-                                x1 = x[..., : x.shape[-1] // 2]
-                                x2 = x[..., x.shape[-1] // 2 :]
-                                return torch.cat((-x2, x1), dim=-1)
-                            q = (q * cos) + (_rot_half(q) * sin)
-                            k = (k * cos) + (_rot_half(k) * sin)
+                            cos = emb.cos().unsqueeze(1).float()
+                            sin = emb.sin().unsqueeze(1).float()
+                            q = ((q.float() * cos) + (_rot_half(q.float()) * sin)).to(target_dtype)
+                            k = ((k.float() * cos) + (_rot_half(k.float()) * sin)).to(target_dtype)
                         q_t = q.transpose(0, 1)  # (H, L, D)
                         k_t = k.transpose(0, 1)
                         v_t = v.transpose(0, 1)
@@ -415,24 +434,37 @@ class VLMAdapter:
                 attn.forward = _make_qwen_vit_fwd(attn, orig_fwd, is_full_layer)  # type: ignore[assignment]
                 patched.append((attn, ("forward", orig_fwd)))
         else:
-            # Dense bidirectional ViTs (InternVL3, SigLIP / LLaVA-OV, Pixtral):
-            # Intercept torch.nn.functional.scaled_dot_product_attention when L == vit_mask.shape[-1]
+            # Dense bidirectional ViTs (InternVL3, SigLIP / LLaVA-OV, Pixtral)
             orig_sdpa = F.scaled_dot_product_attention
             N_vit = vit_mask.shape[-1]
 
-            def _masked_sdpa(query: torch.Tensor, key: torch.Tensor, value: torch.Tensor, attn_mask: Any = None, **kwargs: Any):
+            def _masked_sdpa(
+                query: torch.Tensor,
+                key: torch.Tensor,
+                value: torch.Tensor,
+                attn_mask: Any = None,
+                dropout_p: float = 0.0,
+                is_causal: bool = False,
+                **kwargs: Any,
+            ):
                 if query.shape[-2] == N_vit and key.shape[-2] == N_vit:
+                    counter["calls"] += 1
                     m = vit_mask.to(device=query.device, dtype=query.dtype)
                     if attn_mask is not None:
-                        m = m + attn_mask.to(device=query.device, dtype=query.dtype)
-                    return orig_sdpa(query, key, value, attn_mask=m, **kwargs)
-                return orig_sdpa(query, key, value, attn_mask=attn_mask, **kwargs)
+                        if attn_mask.dtype == torch.bool:
+                            neg_inf = torch.finfo(query.dtype).min
+                            am = torch.zeros_like(attn_mask, dtype=query.dtype).masked_fill(~attn_mask, neg_inf)
+                            m = m + am
+                        else:
+                            m = m + attn_mask.to(device=query.device, dtype=query.dtype)
+                    return orig_sdpa(query, key, value, attn_mask=m, dropout_p=dropout_p, is_causal=False, **kwargs)
+                return orig_sdpa(query, key, value, attn_mask=attn_mask, dropout_p=dropout_p, is_causal=is_causal, **kwargs)
 
             F.scaled_dot_product_attention = _masked_sdpa  # type: ignore[assignment]
             patched.append((F, ("scaled_dot_product_attention", orig_sdpa)))
 
         try:
-            yield
+            yield counter
         finally:
             for mod, (attr, orig) in reversed(patched):
                 setattr(mod, attr, orig)
@@ -444,13 +476,21 @@ class VLMAdapter:
         S = llm_mask.shape[-1]
         counter = {"calls": 0}
 
-        def _masked_llm_sdpa(query: torch.Tensor, key: torch.Tensor, value: torch.Tensor, attn_mask: Any = None, is_causal: bool = False, **kwargs: Any):
+        def _masked_llm_sdpa(
+            query: torch.Tensor,
+            key: torch.Tensor,
+            value: torch.Tensor,
+            attn_mask: Any = None,
+            dropout_p: float = 0.0,
+            is_causal: bool = False,
+            **kwargs: Any,
+        ):
             if query.shape[-2] == S and key.shape[-2] == S:
                 counter["calls"] += 1
                 m = llm_mask.to(device=query.device, dtype=query.dtype)
                 # Explicit 4D causal+edge mask supersedes is_causal=True (PyTorch SDPA forbids both)
-                return orig_sdpa(query, key, value, attn_mask=m, is_causal=False, **kwargs)
-            return orig_sdpa(query, key, value, attn_mask=attn_mask, is_causal=is_causal, **kwargs)
+                return orig_sdpa(query, key, value, attn_mask=m, dropout_p=dropout_p, is_causal=False, **kwargs)
+            return orig_sdpa(query, key, value, attn_mask=attn_mask, dropout_p=dropout_p, is_causal=is_causal, **kwargs)
 
         F.scaled_dot_product_attention = _masked_llm_sdpa  # type: ignore[assignment]
         try:
@@ -471,8 +511,8 @@ class VLMAdapter:
     ) -> Tuple[float, float]:
         """Return (logP(choice_0), logP(choice_1)) under optional H1 clamp or H2 attention mask."""
         inputs = self.prepare_inputs(image, question)
-        tok0 = self.resolve_choice_token_id(choice_0)
-        tok1 = self.resolve_choice_token_id(choice_1)
+        toks0 = self.resolve_choice_token_ids(choice_0)
+        toks1 = self.resolve_choice_token_ids(choice_1)
 
         if intervention is None or intervention.get("type") in (None, "none"):
             logits = self.model(**inputs, use_cache=False).logits[0, -1, :].float()
@@ -518,7 +558,7 @@ class VLMAdapter:
                         mode=mask_mode,
                         block_answer_from_inducer=block_ans,
                         seed=seed,
-                        dtype=torch.bfloat16 if self.device.type == "cuda" else torch.float32,
+                        dtype=self.model_dtype,
                         device=self.device,
                     )
                     with self._llm_4d_mask_context(m_llm) as cnt:
@@ -531,18 +571,20 @@ class VLMAdapter:
                         vit_partitions=vit_partitions,
                         mode=mask_mode,
                         seed=seed,
-                        dtype=torch.bfloat16 if self.device.type == "cuda" else torch.float32,
+                        dtype=self.model_dtype,
                         device=self.device,
                     )
-                    with self._vit_mask_context(m_vit):
+                    with self._vit_mask_context(m_vit) as vcnt:
                         logits = self.model(**inputs, use_cache=False).logits[0, -1, :].float()
+                    if vcnt["calls"] == 0:
+                        raise RuntimeError(f"H2 ViT bidirectional mask did not intercept any attention call for {self.hf_id}!")
                 else:  # h2_both
                     assert vit_partitions is not None, "h2_both requires vit_partitions"
                     m_vit, _ = build_vit_bidirectional_mask(
                         vit_partitions=vit_partitions,
                         mode=mask_mode,
                         seed=seed,
-                        dtype=torch.bfloat16 if self.device.type == "cuda" else torch.float32,
+                        dtype=self.model_dtype,
                         device=self.device,
                     )
                     m_llm, _ = build_llm_4d_sdpa_mask(
@@ -552,16 +594,22 @@ class VLMAdapter:
                         mode=mask_mode,
                         block_answer_from_inducer=block_ans,
                         seed=seed,
-                        dtype=torch.bfloat16 if self.device.type == "cuda" else torch.float32,
+                        dtype=self.model_dtype,
                         device=self.device,
                     )
-                    with self._vit_mask_context(m_vit), self._llm_4d_mask_context(m_llm):
+                    with self._vit_mask_context(m_vit) as vcnt, self._llm_4d_mask_context(m_llm) as lcnt:
                         logits = self.model(**inputs, use_cache=False).logits[0, -1, :].float()
+                    if vcnt["calls"] == 0 or lcnt["calls"] == 0:
+                        raise RuntimeError(
+                            f"H2 combined mask failed to intercept calls (vit={vcnt['calls']}, llm={lcnt['calls']}) for {self.hf_id}!"
+                        )
             else:
                 raise ValueError(f"Unknown intervention type: {itype!r}")
 
         log_probs = F.log_softmax(logits, dim=-1)
-        return float(log_probs[tok0].item()), float(log_probs[tok1].item())
+        lp0 = float(torch.logsumexp(log_probs[toks0], dim=0).item())
+        lp1 = float(torch.logsumexp(log_probs[toks1], dim=0).item())
+        return lp0, lp1
 
     @torch.inference_mode()
     def unembedding_orthogonality_audit(self, U_perp: np.ndarray) -> Dict[str, float]:

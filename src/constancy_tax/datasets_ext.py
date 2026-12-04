@@ -60,29 +60,50 @@ def filter_da2k_annotations(
     min_pairs survive, per Reviewer C P1-2.
     """
     all_pairs: List[Dict[str, Any]] = []
+    global_idx = 0
     for rel_path, entries in sorted(annotations.items()):
         for idx, entry in enumerate(entries):
-            p1 = entry.get("point1") or entry.get("closer_point")
-            p2 = entry.get("point2") or entry.get("farther_point")
-            if not p1 or not p2:
+            p1 = entry.get("point1")
+            p2 = entry.get("point2")
+            closer_field = entry.get("closer_point")
+            farther_field = entry.get("farther_point")
+
+            # Handle BOTH official DA-2K schema ({point1, point2, closer_point: "point1"|"point2"})
+            # AND direct coordinate aliases ({closer_point: [h,w], farther_point: [h,w]})
+            if p1 is not None and p2 is not None:
+                if closer_field == "point2":
+                    p_close, p_far = p2, p1
+                else:
+                    p_close, p_far = p1, p2
+            elif isinstance(closer_field, (list, tuple)) and isinstance(farther_field, (list, tuple)):
+                p_close, p_far = closer_field, farther_field
+            else:
                 continue
-            # DA-2K JSON stores [row (h), col (w)] in pixels (or normalized)
+
             if image_dims and rel_path in image_dims:
-                H, W = image_dims[rel_path]
+                H, W = float(image_dims[rel_path][0]), float(image_dims[rel_path][1])
+                is_pixel = True
+            elif entry.get("height") and entry.get("width"):
+                H, W = float(entry["height"]), float(entry["width"])
+                is_pixel = True
             else:
-                H = max(float(entry.get("height", 0)), float(p1[0]), float(p2[0]), 1.0)
-                W = max(float(entry.get("width", 0)), float(p1[1]), float(p2[1]), 1.0)
-            y1 = float(p1[0]) / H if float(p1[0]) > 1.0 else float(p1[0])
-            x1 = float(p1[1]) / W if float(p1[1]) > 1.0 else float(p1[1])
-            y2 = float(p2[0]) / H if float(p2[0]) > 1.0 else float(p2[0])
-            x2 = float(p2[1]) / W if float(p2[1]) > 1.0 else float(p2[1])
-            dy = abs(y1 - y2)
-            # In DA-2K annotations, closer_point is closer -> farther_point is farther!
-            # Randomize A/B assignment deterministically by idx parity so y_A_farther is 50/50 balanced
-            if idx % 2 == 0:
-                reg_A, reg_B, label = (y2, x2), (y1, x1), 1  # A = farther
+                max_coord = max(float(p_close[0]), float(p_close[1]), float(p_far[0]), float(p_far[1]))
+                is_pixel = max_coord > 1.0
+                H = max(float(p_close[0]), float(p_far[0]), 1.0) if is_pixel else 1.0
+                W = max(float(p_close[1]), float(p_far[1]), 1.0) if is_pixel else 1.0
+
+            y_c = float(p_close[0]) / H if is_pixel else float(p_close[0])
+            x_c = float(p_close[1]) / W if is_pixel else float(p_close[1])
+            y_f = float(p_far[0]) / H if is_pixel else float(p_far[0])
+            x_f = float(p_far[1]) / W if is_pixel else float(p_far[1])
+            dy = abs(y_c - y_f)
+
+            # Use global_idx parity so 1-pair-per-image datasets stay strictly 50/50 balanced!
+            if global_idx % 2 == 0:
+                reg_A, reg_B, label = (y_f, x_f), (y_c, x_c), 1  # A = farther
             else:
-                reg_A, reg_B, label = (y1, x1), (y2, x2), 0  # A = closer
+                reg_A, reg_B, label = (y_c, x_c), (y_f, x_f), 0  # A = closer
+            global_idx += 1
             all_pairs.append(
                 {
                     "sample_id": f"da2k_{Path(rel_path).stem}_{idx}",

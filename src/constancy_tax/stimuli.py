@@ -389,13 +389,17 @@ def generate_corridor(
             * np.array([0.96, 0.96, 0.98])
         )
 
-        # Blend corridor texture ONLY outside >= 2-patch neutral windows around targets A and B
+        # Blend corridor texture inside the central corridor viewport, strictly outside >= 2-patch
+        # neutral halos around A/B AND leaving a neutral outer margin so Control C6 (matched-sparsity
+        # background control) has >= 100 neutral background tokens!
         buf_y = max(36.0, size * 0.082)
         buf_x_A = L_A / 2.0 + max(34.0, size * 0.078)
         buf_x_B = L_B / 2.0 + max(34.0, size * 0.078)
         halo_A = (np.abs(yy - cy_A) < buf_y) & (np.abs(xx - cx) < buf_x_A)
         halo_B = (np.abs(yy - cy_B) < buf_y) & (np.abs(xx - cx) < buf_x_B)
-        inducer_region = ~(halo_A | halo_B)
+        margin = size * 0.14
+        in_viewport = (xx >= margin) & (xx <= size - margin) & (yy >= margin * 0.5) & (yy <= size - margin * 0.5)
+        inducer_region = in_viewport & (~(halo_A | halo_B))
         arr[inducer_region] = np.clip(
             (1.0 - strength) * arr[inducer_region] + strength * corridor_rgb[inducer_region],
             0,

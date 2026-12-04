@@ -61,9 +61,14 @@ remote_root = "/content/constancy-tax"
 os.chdir(remote_root)
 sys.path.insert(0, os.path.join(remote_root, "src"))
 
-# Ensure required runtime dependencies (fast no-op if already installed)
+# Ensure required runtime dependencies (auto-upgrade transformers>=4.57 only when needed)
 pkgs = ["pyyaml", "hf_transfer", "datasets", "accelerate", "scikit-learn", "scipy"]
-if {upgrade_flag}:
+try:
+    import transformers as _tf
+    from packaging.version import Version as _V
+    if {upgrade_flag} or _V(_tf.__version__) < _V("4.57.0"):
+        pkgs.append("transformers>=4.57.0")
+except Exception:
     pkgs.append("transformers>=4.57.0")
 subprocess.check_call([sys.executable, "-m", "pip", "install", "-q", *pkgs])
 

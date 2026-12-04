@@ -7,7 +7,7 @@ import hashlib
 import json
 from pathlib import Path
 import re
-from typing import Any, Dict, List, Sequence
+from typing import Any, Dict, List, Sequence, Tuple
 
 
 FORBIDDEN_PATTERNS: Tuple[Tuple[str, re.Pattern[str]], ...] = (

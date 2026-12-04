@@ -240,6 +240,8 @@ class ArchitectureTokenMapper:
             r, c = divmod(int(np.argmax(fA)), self.llm_grid_w)
             idxs = self.llm_grid_cell_to_token_indices(r, c)
             for idx in idxs:
+                if idx in tB:
+                    tB.remove(idx)
                 if idx in tI:
                     tI.remove(idx)
                 if idx in tBG:

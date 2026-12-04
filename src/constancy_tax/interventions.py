@@ -351,11 +351,16 @@ def apply_packed_cu_seqlens_vit_sdpa(
     B, H, L, D = q.shape
     assert B == 1, "Packed cu_seqlens ViT masking expects batch dim 1 (packed sequences)."
 
-    # If block uses window_index permutation, reorder vit_mask_full into windowed order
+    # If block uses window_index permutation, reorder vit_mask_full into windowed order.
+    # Handle Qwen2.5-VL merge-unit granularity (widx.numel() == L // 4) by expanding to patch granularity!
     M_work = vit_mask_full.to(device=q.device, dtype=q.dtype)
-    if window_index is not None and M_work.shape[-1] == L:
-        widx = window_index.to(device=q.device, dtype=torch.long)
-        M_work = M_work[:, :, widx, :][:, :, :, widx]
+    if window_index is not None:
+        widx = window_index.to(device=q.device, dtype=torch.long).reshape(-1)
+        if widx.numel() < L and L % widx.numel() == 0:
+            unit = L // widx.numel()
+            widx = (widx[:, None] * unit + torch.arange(unit, device=q.device, dtype=torch.long)[None, :]).reshape(-1)
+        if widx.numel() == L and M_work.shape[-1] == L:
+            M_work = M_work[:, :, widx, :][:, :, :, widx]
 
     out = torch.empty_like(q)
     seqlens = [int(x) for x in cu_seqlens.tolist()]
