@@ -1,0 +1,53 @@
+# CONSTANCY-TAX v1.1 Pre-Registered Experiment Configuration
+version: "1.1.0"
+seed: 20261204
+budget:
+  planned_cu: 236.0
+  hard_cap_cu: 330.0
+  max_burst_wall_seconds: 2400
+  lease_timeout_seconds: 2700
+
+psychometrics:
+  log_ratios_full: [-0.40, -0.36, -0.32, -0.28, -0.24, -0.20, -0.16, -0.12, -0.08, -0.04, 0.0, 0.04, 0.08, 0.12, 0.16, 0.20, 0.24, 0.28, 0.32, 0.36, 0.40]
+  orientations_deg: [0, 90, 180, 270]
+  color_orders: ["RB", "BR"]
+  option_orders: [0, 1]
+  bootstrap_resamples: 1000
+
+subspace:
+  candidate_ranks: [1, 2, 4, 8]
+  max_nuisance_rank: 9
+  ridge_alpha: 10.0
+  da2k_primary_dy_band: 0.05
+  da2k_fallback_dy_band: 0.10
+  da2k_min_pairs: 150
+  da2k_point_patch_radius: 1  # 3x3 patch pooling
+  random_null_seeds: 10
+
+interventions:
+  h1_lambdas: [0.0, 0.5, 1.0, 1.5, 2.0]
+  h1_mode: "cached_target_affine_clamp"
+  h2_loci: ["llm_only", "vit_only", "vit_and_llm"]
+  h2_include_bg_control: true
+  h2_stratify_by_orientation: true
+
+gates:
+  stage0:
+    min_blank_beta: 4.0
+    fallback_min_blank_beta: 3.0
+    min_blank_r2: 0.85
+    max_blank_abs_mu: 0.04
+    max_blind_abs_delta: 0.02
+    min_illusion_abs_mu: 0.05
+    min_consistent_orientations: 3
+    min_depth_auc: 0.72
+    max_residual_pos_r2: 0.05
+    max_residual_size_r2: 0.05
+  full_study:
+    k1_min_depth_auc_drop: 0.15
+    k1_min_constancy_acc_drop: 0.12
+    k1_min_illusion_reduction_frac: 0.25
+    k2_min_h2_reduction_frac: 0.20
+    k3_min_blank_beta_retention: 0.85
+    k4_max_ebbinghaus_to_perspective_ratio: 0.80
+    k5_min_families_replicating: 3
