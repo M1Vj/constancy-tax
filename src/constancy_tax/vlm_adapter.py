@@ -90,6 +90,24 @@ class VLMAdapter:
 
         if self.device.type == "cuda":
             self.model_dtype = torch.bfloat16 if torch.cuda.is_bf16_supported() else torch.float16
+            vram_gb = torch.cuda.get_device_properties(0).total_memory / 1e9
+            hidden = int(self.cfg.get("hidden_size", 3584))
+            n_layers = int(self.cfg.get("num_layers", 28))
+            is_32b = hidden >= 5000 and n_layers >= 60
+            is_12b = hidden >= 5000 and not is_32b
+            if vram_gb >= 70.0:
+                self.cfg["batch_size"] = 4 if is_32b else (8 if is_12b else 16)
+            elif vram_gb >= 35.0:
+                self.cfg["batch_size"] = 2 if is_32b else (6 if is_12b else 12)
+            elif vram_gb >= 20.0:
+                self.cfg["batch_size"] = 8
+            else:
+                self.cfg["batch_size"] = 4
+            print(
+                f"[vlm_adapter] Detected VRAM={vram_gb:.1f}GB dtype={self.model_dtype} "
+                f"adaptive_batch_size={self.cfg['batch_size']}",
+                flush=True,
+            )
         else:
             self.model_dtype = torch.float32
         load_kwargs: Dict[str, Any] = {
@@ -310,6 +328,126 @@ class VLMAdapter:
 
     def resolve_choice_token_id(self, word: str) -> int:
         return self.resolve_choice_token_ids(word)[0]
+
+    def prepare_batch_inputs(
+        self,
+        images: Sequence[Image.Image],
+        questions: Sequence[str],
+    ) -> Dict[str, Any]:
+        """Tokenize a batch of (image, question) pairs with left-padding and move to model device."""
+        resized = [
+            im if im.size == (self.image_size, self.image_size) else im.resize((self.image_size, self.image_size), Image.BICUBIC)
+            for im in images
+        ]
+        prompts = [self.format_prompt(q) for q in questions]
+        if getattr(self.tokenizer, "pad_token_id", None) is None and getattr(self.tokenizer, "eos_token_id", None) is not None:
+            self.tokenizer.pad_token = self.tokenizer.eos_token
+        orig_side = getattr(self.tokenizer, "padding_side", "right")
+        self.tokenizer.padding_side = "left"
+        proc_extra: Dict[str, Any] = {"padding": True}
+        if self.family == "internvl3":
+            proc_extra["crop_to_patches"] = False
+            proc_extra["max_patches"] = 1
+        try:
+            try:
+                inputs = self.processor(text=prompts, images=resized, return_tensors="pt", **proc_extra)
+            except TypeError:
+                inputs = self.processor(text=prompts, images=resized, return_tensors="pt", padding=True)
+        finally:
+            self.tokenizer.padding_side = orig_side
+        return {k: (v.to(self.device) if isinstance(v, torch.Tensor) else v) for k, v in inputs.items()}
+
+    def find_visual_token_spans_batch(self, input_ids: torch.Tensor) -> List[Tuple[int, int]]:
+        """Locate [vis_start, vis_end) for every sequence in a batch tensor (B, S)."""
+        return [self.find_visual_token_span(input_ids[b : b + 1]) for b in range(input_ids.shape[0])]
+
+    @torch.inference_mode()
+    def score_pair_choice_batch(
+        self,
+        images: Sequence[Image.Image],
+        questions: Sequence[str],
+        choices_0: Sequence[str],
+        choices_1: Sequence[str],
+        intervention: Optional[Dict[str, Any]] = None,
+        llm_partitions_list: Optional[Sequence[Optional[TokenPartitions]]] = None,
+        vit_partitions_list: Optional[Sequence[Optional[TokenPartitions]]] = None,
+        batch_size: Optional[int] = None,
+    ) -> List[Tuple[float, float]]:
+        """High-throughput batched forced-choice scoring for baseline and H1 clamp (auto-falls back to bs=1 for H2)."""
+        N = len(images)
+        if N == 0:
+            return []
+        itype = None if intervention is None else intervention.get("type")
+        # Keep H2 at bs=1 for 100% exact packed cu_seqlens / per-sample mask safety
+        if itype in ("h2_llm", "h2_vit", "h2_both") or N == 1:
+            results: List[Tuple[float, float]] = []
+            for i in range(N):
+                lp = llm_partitions_list[i] if llm_partitions_list is not None else None
+                vp = vit_partitions_list[i] if vit_partitions_list is not None else None
+                results.append(
+                    self.score_pair_choice(images[i], questions[i], choices_0[i], choices_1[i], intervention, lp, vp)
+                )
+            return results
+
+        bs = int(batch_size or self.cfg.get("batch_size", 4))
+        out_scores: List[Tuple[float, float]] = []
+        for start in range(0, N, bs):
+            end = min(N, start + bs)
+            b_imgs = images[start:end]
+            b_qs = questions[start:end]
+            b_c0 = choices_0[start:end]
+            b_c1 = choices_1[start:end]
+            try:
+                inputs = self.prepare_batch_inputs(b_imgs, b_qs)
+                if itype in (None, "none"):
+                    logits_b = self.model(**inputs, use_cache=False).logits[:, -1, :].float()
+                elif itype == "h1_clamp":
+                    spans = self.find_visual_token_spans_batch(inputs["input_ids"])
+                    layer_bases: Mapping[int, LayerDepthBasis] = intervention["layer_bases"]  # type: ignore[index]
+                    lam = float(intervention["lam"])  # type: ignore[index]
+                    edit_arm = intervention.get("edit_arm", "targets")  # type: ignore[union-attr]
+                    abs_idxs_batch: List[List[int]] = []
+                    for local_i, (vs, ve) in enumerate(spans):
+                        lp = llm_partitions_list[start + local_i] if llm_partitions_list is not None else None
+                        if edit_arm == "targets" and lp is not None:
+                            rel_idxs = list(lp.target_A) + list(lp.target_B)
+                        else:
+                            rel_idxs = list(range(ve - vs))
+                        abs_idxs_batch.append([vs + idx for idx in rel_idxs])
+
+                    ctrl = CachedTargetClampController(
+                        decoder_layers=self.decoder_layers,
+                        layer_bases=layer_bases,
+                        edit_token_indices_per_batch=abs_idxs_batch,
+                        min_allowed_layer=self.min_intervention_layer,
+                    )
+                    with ctrl.record_clean():
+                        _ = self.model(**inputs, use_cache=False)
+                    with ctrl.apply_clamp(lam=lam):
+                        logits_b = self.model(**inputs, use_cache=False).logits[:, -1, :].float()
+                else:
+                    raise ValueError(f"Unsupported batched intervention type: {itype!r}")
+
+                log_probs_b = F.log_softmax(logits_b, dim=-1)
+                for local_i in range(end - start):
+                    t0 = self.resolve_choice_token_ids(b_c0[local_i])
+                    t1 = self.resolve_choice_token_ids(b_c1[local_i])
+                    lp0 = float(torch.logsumexp(log_probs_b[local_i, t0], dim=0).item())
+                    lp1 = float(torch.logsumexp(log_probs_b[local_i, t1], dim=0).item())
+                    out_scores.append((lp0, lp1))
+            except RuntimeError as exc:
+                # Safe automatic fallback to bs=1 on OOM or processor batching quirk
+                if torch.cuda.is_available():
+                    torch.cuda.empty_cache()
+                print(f"[vlm_adapter] Batch scoring fallback to bs=1 ({exc})", flush=True)
+                for local_i in range(end - start):
+                    i = start + local_i
+                    lp = llm_partitions_list[i] if llm_partitions_list is not None else None
+                    vp = vit_partitions_list[i] if vit_partitions_list is not None else None
+                    out_scores.append(
+                        self.score_pair_choice(images[i], questions[i], choices_0[i], choices_1[i], intervention, lp, vp)
+                    )
+        return out_scores
 
     @torch.inference_mode()
     def extract_visual_features(

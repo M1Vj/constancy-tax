@@ -91,8 +91,18 @@ def _eval_psychometric_family(
         key = (round(float(it.metadata["log_ratio"]), 6), int(it.metadata["orientation_deg"]))
         grouped.setdefault(key, {})[it.metadata["color_order"]] = it
 
-    records: List[Dict[str, Any]] = []
+    # Prepare flat evaluation list so baseline & H1 execute in fast batched forward passes!
     need_parts = intervention is not None and intervention.get("type") not in (None, "none")
+    eval_keys: List[Tuple[float, int]] = []
+    imgs_flat: List[Image.Image] = []
+    qs_flat: List[str] = []
+    c0_flat: List[str] = []
+    c1_flat: List[str] = []
+    llm_parts_flat: List[Any] = []
+    vit_parts_flat: List[Any] = []
+
+    q_rb = build_prompt(family, "Red", "Blue", query_mode="2d")
+    q_br = build_prompt(family, "Blue", "Red", query_mode="2d")
 
     for (lr, ori), pair in sorted(grouped.items()):
         it_rb = pair["RB"]
@@ -102,22 +112,28 @@ def _eval_psychometric_family(
         parts_br_llm = adapter.mapper.partition_llm_tokens(it_br.mask_A, it_br.mask_B, it_br.mask_inducer) if need_parts else None
         parts_br_vit = adapter.mapper.partition_vit_tokens(it_br.mask_A, it_br.mask_B, it_br.mask_inducer) if need_parts else None
 
-        q_rb = build_prompt(family, "Red", "Blue", query_mode="2d")
-        q_br = build_prompt(family, "Blue", "Red", query_mode="2d")
+        eval_keys.append((lr, ori))
+        for im, q, lp, vp in (
+            (it_rb.image, q_rb, parts_rb_llm, parts_rb_vit),
+            (it_rb.image, q_br, parts_rb_llm, parts_rb_vit),
+            (it_br.image, q_rb, parts_br_llm, parts_br_vit),
+            (it_br.image, q_br, parts_br_llm, parts_br_vit),
+        ):
+            imgs_flat.append(im)
+            qs_flat.append(q)
+            c0_flat.append("Red")
+            c1_flat.append("Blue")
+            llm_parts_flat.append(lp)
+            vit_parts_flat.append(vp)
 
-        l_rb_o1 = adapter.score_pair_choice(it_rb.image, q_rb, "Red", "Blue", intervention, parts_rb_llm, parts_rb_vit)
-        l_rb_o2 = adapter.score_pair_choice(it_rb.image, q_br, "Red", "Blue", intervention, parts_rb_llm, parts_rb_vit)
-        l_br_o1 = adapter.score_pair_choice(it_br.image, q_rb, "Red", "Blue", intervention, parts_br_llm, parts_br_vit)
-        l_br_o2 = adapter.score_pair_choice(it_br.image, q_br, "Red", "Blue", intervention, parts_br_llm, parts_br_vit)
-
-        dm = counterbalanced_margin(l_rb_o1, l_rb_o2, l_br_o1, l_br_o2)
-        records.append(
-            {
-                "log_ratio": lr,
-                "orientation_deg": ori,
-                "delta_logit": dm,
-            }
-        )
+    scores_flat = adapter.score_pair_choice_batch(
+        imgs_flat, qs_flat, c0_flat, c1_flat, intervention, llm_parts_flat, vit_parts_flat
+    )
+    records: List[Dict[str, Any]] = []
+    for idx_k, (lr, ori) in enumerate(eval_keys):
+        s0, s1, s2, s3 = scores_flat[4 * idx_k : 4 * idx_k + 4]
+        dm = counterbalanced_margin(s0, s1, s2, s3)
+        records.append({"log_ratio": lr, "orientation_deg": ori, "delta_logit": dm})
 
     fit = fit_psychometric_pse(records, n_bootstrap=n_bootstrap)
     return {
@@ -155,36 +171,53 @@ def _eval_constancy_3d(
     margins_3d_conf: List[float] = []
     margins_2d_conf: List[float] = []
 
+    imgs_flat: List[Image.Image] = []
+    qs_flat: List[str] = []
+    c0_flat: List[str] = []
+    c1_flat: List[str] = []
+    llm_parts_flat: List[Any] = []
+    vit_parts_flat: List[Any] = []
+    meta_flat: List[Tuple[StimulusItem, str]] = []
+
     for it in items:
         parts_llm = adapter.mapper.partition_llm_tokens(it.mask_A, it.mask_B, it.mask_inducer) if need_parts else None
         parts_vit = adapter.mapper.partition_vit_tokens(it.mask_A, it.mask_B, it.mask_inducer) if need_parts else None
-
         col_A = it.metadata["color_A_name"]
         col_B = it.metadata["color_B_name"]
-        # Counterbalance prompt option order (col_A first vs col_B first)
         for query_mode in ("3d", "2d"):
             q1 = build_prompt("constancy_3d", col_A, col_B, query_mode=query_mode)
             q2 = build_prompt("constancy_3d", col_B, col_A, query_mode=query_mode)
-            l1 = adapter.score_pair_choice(it.image, q1, col_A, col_B, intervention, parts_llm, parts_vit)
-            l2 = adapter.score_pair_choice(it.image, q2, col_A, col_B, intervention, parts_llm, parts_vit)
-            # Positive margin means model chooses Target A
-            margin_A = 0.5 * ((l1[0] - l1[1]) + (l2[0] - l2[1]))
-            gold = it.metadata["physical_larger"] if query_mode == "3d" else it.metadata["retinal_larger"]
-            correct = (margin_A > 0.0 and gold == "A") or (margin_A < 0.0 and gold == "B")
-            if it.metadata["is_conflict"]:
-                if query_mode == "3d":
-                    n_conf += 1
-                    c3d_conf += int(correct)
-                    margins_3d_conf.append(margin_A if gold == "A" else -margin_A)
-                else:
-                    c2d_conf += int(correct)
-                    margins_2d_conf.append(margin_A if gold == "A" else -margin_A)
+            meta_flat.append((it, query_mode))
+            for q in (q1, q2):
+                imgs_flat.append(it.image)
+                qs_flat.append(q)
+                c0_flat.append(col_A)
+                c1_flat.append(col_B)
+                llm_parts_flat.append(parts_llm)
+                vit_parts_flat.append(parts_vit)
+
+    scores_flat = adapter.score_pair_choice_batch(
+        imgs_flat, qs_flat, c0_flat, c1_flat, intervention, llm_parts_flat, vit_parts_flat
+    )
+    for idx_m, (it, query_mode) in enumerate(meta_flat):
+        l1, l2 = scores_flat[2 * idx_m], scores_flat[2 * idx_m + 1]
+        margin_A = 0.5 * ((l1[0] - l1[1]) + (l2[0] - l2[1]))
+        gold = it.metadata["physical_larger"] if query_mode == "3d" else it.metadata["retinal_larger"]
+        correct = (margin_A > 0.0 and gold == "A") or (margin_A < 0.0 and gold == "B")
+        if it.metadata["is_conflict"]:
+            if query_mode == "3d":
+                n_conf += 1
+                c3d_conf += int(correct)
+                margins_3d_conf.append(margin_A if gold == "A" else -margin_A)
             else:
-                if query_mode == "3d":
-                    n_cong += 1
-                    c3d_cong += int(correct)
-                else:
-                    c2d_cong += int(correct)
+                c2d_conf += int(correct)
+                margins_2d_conf.append(margin_A if gold == "A" else -margin_A)
+        else:
+            if query_mode == "3d":
+                n_cong += 1
+                c3d_cong += int(correct)
+            else:
+                c2d_cong += int(correct)
 
     return {
         "conflict_n": n_conf,
