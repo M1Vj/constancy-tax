@@ -1,0 +1,39 @@
+# Python & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# OS & editor artifacts
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Local caches, raw weights, temporary staging
+.cache/
+.hf_cache/
+*.safetensors
+*.pt
+*.pth
+*.bin
+*.ckpt
+*.tar.gz
+*.zip
+tmp/
+scratch/
+logs/
+*.log
+
+# Local tool / harness directories
+.omc/
+.worktrees/
+.playwright-mcp/
+raw/
