@@ -122,9 +122,9 @@ except Exception:
         ]
         if args.high_mem:
             cmd.append("--high-mem")
-        for attempt in range(1, 5):
+        for attempt in range(1, 9):
             print(
-                f"[launch] Running burst (attempt {attempt}/4): model={args.model_key} stage={args.stage} gpu={args.gpu}",
+                f"[launch] Running burst (attempt {attempt}/8): model={args.model_key} stage={args.stage} gpu={args.gpu}",
                 flush=True,
             )
             proc = subprocess.run(cmd)

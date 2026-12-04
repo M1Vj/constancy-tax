@@ -89,7 +89,8 @@ class VLMAdapter:
                     img_proc.min_patches = 1
 
         if self.device.type == "cuda":
-            self.model_dtype = torch.bfloat16 if torch.cuda.is_bf16_supported() else torch.float16
+            cc_major, _cc_minor = torch.cuda.get_device_capability(0)
+            self.model_dtype = torch.bfloat16 if (cc_major >= 8 and torch.cuda.is_bf16_supported()) else torch.float16
             vram_gb = torch.cuda.get_device_properties(0).total_memory / 1e9
             hidden = int(self.cfg.get("hidden_size", 3584))
             n_layers = int(self.cfg.get("num_layers", 28))
@@ -100,7 +101,7 @@ class VLMAdapter:
             elif vram_gb >= 35.0:
                 self.cfg["batch_size"] = 2 if is_32b else (6 if is_12b else 12)
             elif vram_gb >= 20.0:
-                self.cfg["batch_size"] = 8
+                self.cfg["batch_size"] = 2 if is_12b else (4 if hidden >= 3000 else 8)
             else:
                 self.cfg["batch_size"] = 4
             print(
@@ -456,10 +457,11 @@ class VLMAdapter:
         token_sets_A: Sequence[Sequence[int]],
         token_sets_B: Sequence[Sequence[int]],
         layers: Sequence[int],
+        batch_size: Optional[int] = None,
     ) -> Dict[int, Tuple[np.ndarray, np.ndarray]]:
         """Extract causal-prefix mean-pooled visual embeddings (h_bar_A, h_bar_B) across layers.
 
-        Uses a constant minimal prompt so visual prefix has zero question leakage.
+        Uses batched prefill with a constant minimal prompt so visual prefix has zero question leakage.
         """
         valid_layers = [l for l in layers if l >= self.min_intervention_layer]
         d_model = int(self.cfg["hidden_size"])
@@ -467,14 +469,13 @@ class VLMAdapter:
         H_A = {l: np.zeros((N, d_model), dtype=np.float32) for l in valid_layers}
         H_B = {l: np.zeros((N, d_model), dtype=np.float32) for l in valid_layers}
         dec_layers = self.decoder_layers
+        bs = int(batch_size or self.cfg.get("batch_size", 4))
 
-        for idx in range(N):
-            inputs = self.prepare_inputs(images[idx], "Describe.")
-            vis_start, _ = self.find_visual_token_span(inputs["input_ids"])
-            idx_A = [vis_start + i for i in token_sets_A[idx]]
-            idx_B = [vis_start + i for i in token_sets_B[idx]]
-            if not idx_A or not idx_B:
-                continue
+        def _extract_chunk(start: int, end: int) -> None:
+            b_imgs = images[start:end]
+            b_qs = ["Describe."] * (end - start)
+            inputs = self.prepare_batch_inputs(b_imgs, b_qs)
+            spans = self.find_visual_token_spans_batch(inputs["input_ids"])
 
             captured: Dict[int, torch.Tensor] = {}
             handles = []
@@ -482,7 +483,7 @@ class VLMAdapter:
             def _make_hook(l_i: int):
                 def _hook(_mod: nn.Module, _inp: Any, out: Any) -> None:
                     h = out[0] if isinstance(out, tuple) else out
-                    captured[l_i] = h[0].detach()
+                    captured[l_i] = h.detach()
                 return _hook
 
             for l_i in valid_layers:
@@ -493,12 +494,29 @@ class VLMAdapter:
                 for h in handles:
                     h.remove()
 
-            tA = torch.as_tensor(idx_A, device=self.device, dtype=torch.long)
-            tB = torch.as_tensor(idx_B, device=self.device, dtype=torch.long)
-            for l_i in valid_layers:
-                h_l = captured[l_i].float()
-                H_A[l_i][idx] = h_l[tA].mean(dim=0).cpu().numpy()
-                H_B[l_i][idx] = h_l[tB].mean(dim=0).cpu().numpy()
+            for local_i, (vis_start, _vis_end) in enumerate(spans):
+                g_idx = start + local_i
+                idx_A = [vis_start + i for i in token_sets_A[g_idx]]
+                idx_B = [vis_start + i for i in token_sets_B[g_idx]]
+                if not idx_A or not idx_B:
+                    continue
+                tA = torch.as_tensor(idx_A, device=self.device, dtype=torch.long)
+                tB = torch.as_tensor(idx_B, device=self.device, dtype=torch.long)
+                for l_i in valid_layers:
+                    h_l = captured[l_i][local_i].float()
+                    H_A[l_i][g_idx] = h_l[tA].mean(dim=0).cpu().numpy()
+                    H_B[l_i][g_idx] = h_l[tB].mean(dim=0).cpu().numpy()
+
+        for start in range(0, N, bs):
+            end = min(N, start + bs)
+            try:
+                _extract_chunk(start, end)
+            except RuntimeError as exc:
+                if torch.cuda.is_available():
+                    torch.cuda.empty_cache()
+                print(f"[vlm_adapter] extract_visual_features fallback to bs=1 ({exc})", flush=True)
+                for g_idx in range(start, end):
+                    _extract_chunk(g_idx, g_idx + 1)
 
         return {l: (H_A[l], H_B[l]) for l in valid_layers}
 
