@@ -1,0 +1,43 @@
+{
+  "file_count": 7,
+  "files": {
+    "baseline_stage0.json": {
+      "bytes": 42451,
+      "sha256": "b3286b2d5ac5bf16503a16ea622a5b8cb11cdd7c017d08c1556048b61e39643d"
+    },
+    "depth_subspace_summary.json": {
+      "bytes": 8994,
+      "sha256": "cdf770790a62e80722964e3fad2d7d367606a3662643402c8fca56ef84ea0223"
+    },
+    "depth_subspaces.npz": {
+      "bytes": 462059,
+      "sha256": "4db6c9a7b2a208a2a8d97003f5d701b9dc85eae42ccf63626512e8bcf3f59781"
+    },
+    "h1_interventions_stage0.json": {
+      "bytes": 92461,
+      "sha256": "f7df52d007854039ed496b780d5812cfcd30208c4785e9a966226934b15bf599"
+    },
+    "h2_attention_hull_stage0.json": {
+      "bytes": 170100,
+      "sha256": "7159b12d760a899d022044f833368d556517cb513adfb62c49668d202923a7c5"
+    },
+    "phantom_depth.json": {
+      "bytes": 4211,
+      "sha256": "a08154287fe8e6da586161c1c4970641e087fccb6af8bfced7c76f8c57ce5761"
+    },
+    "stage0_gates.json": {
+      "bytes": 475,
+      "sha256": "ecc2e7f67c3cb5ec6e2c1aa35c80ef4efcf9abd4ca89e38d8b2f1411759098d9"
+    }
+  },
+  "generated_at_utc": "2026-12-04T17:13:38.452200+00:00",
+  "metadata": {
+    "completed_at_utc": "2026-12-04T17:13:38.448399+00:00",
+    "hf_id": "llava-hf/llava-onevision-qwen2-0.5b-ov-hf",
+    "model_key": "llava_ov_0_5b",
+    "stage": "stage0",
+    "verified_sha": "74dd0bf867a4",
+    "wall_seconds": 1627.63
+  },
+  "schema_version": "constancy-tax-manifest-v1.1"
+}

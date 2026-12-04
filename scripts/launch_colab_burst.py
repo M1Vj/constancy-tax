@@ -122,8 +122,18 @@ except Exception:
         ]
         if args.high_mem:
             cmd.append("--high-mem")
-        print(f"[launch] Running burst: model={args.model_key} stage={args.stage} gpu={args.gpu}", flush=True)
-        proc = subprocess.run(cmd)
+        for attempt in range(1, 5):
+            print(
+                f"[launch] Running burst (attempt {attempt}/4): model={args.model_key} stage={args.stage} gpu={args.gpu}",
+                flush=True,
+            )
+            proc = subprocess.run(cmd)
+            if proc.returncode == 0:
+                return 0
+            # Check if any manifest or checkpoint was written before deciding to retry
+            print(f"[launch] Burst attempt {attempt} exited with rc={proc.returncode}; retrying in 5s...", flush=True)
+            import time as _time
+            _time.sleep(5.0)
         return int(proc.returncode)
 
 
