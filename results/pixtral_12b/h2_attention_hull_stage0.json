@@ -1,0 +1,2394 @@
+{
+  "llm_bg_control": {
+    "constancy_3d": {
+      "conflict_acc_2d": 0.7083333333333334,
+      "conflict_acc_3d": 0.3333333333333333,
+      "conflict_margin_2d": 1.8932060372026172,
+      "conflict_margin_3d": -1.2122353069474532,
+      "conflict_n": 24,
+      "congruent_acc_2d": 0.9166666666666666,
+      "congruent_acc_3d": 0.9166666666666666,
+      "congruent_n": 12
+    },
+    "families": {
+      "corridor": {
+        "detached": false,
+        "family": "corridor",
+        "fit": {
+          "beta": 2.946231530295993,
+          "beta_ci95": [
+            1.3580514168288975,
+            3.604710982203246
+          ],
+          "mu_ci95": [
+            -0.03370926011749503,
+            0.24812759871628365
+          ],
+          "mu_pse": 0.08807545097074182,
+          "n_orientations": 4,
+          "n_points": 11,
+          "per_orientation": {
+            "0": {
+              "beta": 2.4983081641837384,
+              "mu_pse": -0.4344431134130581,
+              "pse_ratio": 0.6476252204736888,
+              "r2": 0.8854195832491345
+            },
+            "180": {
+              "beta": 3.0045435640912346,
+              "mu_pse": 0.5653303798413809,
+              "pse_ratio": 1.7600291648343656,
+              "r2": 0.9193617146129393
+            },
+            "270": {
+              "beta": 4.658833419425407,
+              "mu_pse": 0.12990854679836883,
+              "pse_ratio": 1.138724238585116,
+              "r2": 0.9676316549477192
+            },
+            "90": {
+              "beta": 2.0863638169387375,
+              "mu_pse": -0.050868036455313174,
+              "pse_ratio": 0.9504040809488502,
+              "r2": 0.7481418329378293
+            }
+          },
+          "pse_ratio": 1.092070516700383,
+          "r2": 0.9789219479541387
+        },
+        "records": [
+          {
+            "delta_logit": 0.12501828745007515,
+            "log_ratio": -0.4,
+            "orientation_deg": 0
+          },
+          {
+            "delta_logit": -1.4687400134280324,
+            "log_ratio": -0.4,
+            "orientation_deg": 90
+          },
+          {
+            "delta_logit": -2.4687399258837104,
+            "log_ratio": -0.4,
+            "orientation_deg": 180
+          },
+          {
+            "delta_logit": -2.562459195498377,
+            "log_ratio": -0.4,
+            "orientation_deg": 270
+          },
+          {
+            "delta_logit": 0.5937347412109375,
+            "log_ratio": -0.32,
+            "orientation_deg": 0
+          },
+          {
+            "delta_logit": -0.5312594771385193,
+            "log_ratio": -0.32,
+            "orientation_deg": 90
+          },
+          {
+            "delta_logit": -2.5312342308461666,
+            "log_ratio": -0.32,
+            "orientation_deg": 180
+          },
+          {
+            "delta_logit": -1.9999722614884377,
+            "log_ratio": -0.32,
+            "orientation_deg": 270
+          },
+          {
+            "delta_logit": 0.15625297278165817,
+            "log_ratio": -0.24,
+            "orientation_deg": 0
+          },
+          {
+            "delta_logit": -0.4062424451112747,
+            "log_ratio": -0.24,
+            "orientation_deg": 90
+          },
+          {
+            "delta_logit": -1.9687405619770288,
+            "log_ratio": -0.24,
+            "orientation_deg": 180
+          },
+          {
+            "delta_logit": -1.7187155466526747,
+            "log_ratio": -0.24,
+            "orientation_deg": 270
+          },
+          {
+            "delta_logit": 0.500004980713129,
+            "log_ratio": -0.16,
+            "orientation_deg": 0
+          },
+          {
+            "delta_logit": -0.3124951794743538,
+            "log_ratio": -0.16,
+            "orientation_deg": 90
+          },
+          {
+            "delta_logit": -2.2187499087303877,
+            "log_ratio": -0.16,
+            "orientation_deg": 180
+          },
+          {
+            "delta_logit": -1.6874674782156944,
+            "log_ratio": -0.16,
+            "orientation_deg": 270
+          },
+          {
+            "delta_logit": 0.9374651126563549,
+            "log_ratio": -0.08,
+            "orientation_deg": 0
+          },
+          {
+            "delta_logit": 0.5312233492732048,
+            "log_ratio": -0.08,
+            "orientation_deg": 90
+          },
+          {
+            "delta_logit": -2.000004671048373,
+            "log_ratio": -0.08,
+            "orientation_deg": 180
+          },
+          {
+            "delta_logit": -0.4687439799308777,
+            "log_ratio": -0.08,
+            "orientation_deg": 270
+          },
+          {
+            "delta_logit": 0.9375021941959858,
+            "log_ratio": 0.0,
+            "orientation_deg": 0
+          },
+          {
+            "delta_logit": 0.46873264387249947,
+            "log_ratio": 0.0,
+            "orientation_deg": 90
+          },
+          {
+            "delta_logit": -1.687498022802174,
+            "log_ratio": 0.0,
+            "orientation_deg": 180
+          },
+          {
+            "delta_logit": -0.7187454476952553,
+            "log_ratio": 0.0,
+            "orientation_deg": 270
+          },
+          {
+            "delta_logit": 1.718749713152647,
+            "log_ratio": 0.08,
+            "orientation_deg": 0
+          },
+          {
+            "delta_logit": 0.3124966621398926,
+            "log_ratio": 0.08,
+            "orientation_deg": 90
+          },
+          {
+            "delta_logit": -1.4687440330162644,
+            "log_ratio": 0.08,
+            "orientation_deg": 180
+          },
+          {
+            "delta_logit": -0.46871551126241684,
+            "log_ratio": 0.08,
+            "orientation_deg": 270
+          },
+          {
+            "delta_logit": 1.6249931417405605,
+            "log_ratio": 0.16,
+            "orientation_deg": 0
+          },
+          {
+            "delta_logit": 0.5624831467866898,
+            "log_ratio": 0.16,
+            "orientation_deg": 90
+          },
+          {
+            "delta_logit": -1.6562469340860844,
+            "log_ratio": 0.16,
+            "orientation_deg": 180
+          },
+          {
+            "delta_logit": 0.21874288469552994,
+            "log_ratio": 0.16,
+            "orientation_deg": 270
+          },
+          {
+            "delta_logit": 1.5312441252171993,
+            "log_ratio": 0.24,
+            "orientation_deg": 0
+          },
+          {
+            "delta_logit": 0.4062255024909973,
+            "log_ratio": 0.24,
+            "orientation_deg": 90
+          },
+          {
+            "delta_logit": -0.9062608741223812,
+            "log_ratio": 0.24,
+            "orientation_deg": 180
+          },
+          {
+            "delta_logit": 0.4062342792749405,
+            "log_ratio": 0.24,
+            "orientation_deg": 270
+          },
+          {
+            "delta_logit": 1.781247215345502,
+            "log_ratio": 0.32,
+            "orientation_deg": 0
+          },
+          {
+            "delta_logit": 0.6562401056289673,
+            "log_ratio": 0.32,
+            "orientation_deg": 90
+          },
+          {
+            "delta_logit": -0.843754306435585,
+            "log_ratio": 0.32,
+            "orientation_deg": 180
+          },
+          {
+            "delta_logit": 0.9374817367643118,
+            "log_ratio": 0.32,
+            "orientation_deg": 270
+          },
+          {
+            "delta_logit": 2.249972242861986,
+            "log_ratio": 0.4,
+            "orientation_deg": 0
+          },
+          {
+            "delta_logit": 0.5624929890036583,
+            "log_ratio": 0.4,
+            "orientation_deg": 90
+          },
+          {
+            "delta_logit": -0.3125108405947685,
+            "log_ratio": 0.4,
+            "orientation_deg": 180
+          },
+          {
+            "delta_logit": 1.4062309749424458,
+            "log_ratio": 0.4,
+            "orientation_deg": 270
+          }
+        ],
+        "strength": 3.0
+      },
+      "ebbinghaus": {
+        "detached": false,
+        "family": "ebbinghaus",
+        "fit": {
+          "beta": 10.086821581825692,
+          "beta_ci95": [
+            2.5911674113800602,
+            9.047868308136204
+          ],
+          "mu_ci95": [
+            -0.13344447904930606,
+            0.08913044147912925
+          ],
+          "mu_pse": -0.03218466973718335,
+          "n_orientations": 4,
+          "n_points": 11,
+          "per_orientation": {
+            "0": {
+              "beta": 7.300723475369334,
+              "mu_pse": -0.3974807345188966,
+              "pse_ratio": 0.6720108891359643,
+              "r2": 0.9690767133074881
+            },
+            "180": {
+              "beta": 4.900488759657884,
+              "mu_pse": 0.5258197481927073,
+              "pse_ratio": 1.691845167103398,
+              "r2": 0.9212938716008289
+            },
+            "270": {
+              "beta": 12.325320111542153,
+              "mu_pse": -0.056420212459955744,
+              "pse_ratio": 0.945141892033374,
+              "r2": 0.984820525168066
+            },
+            "90": {
+              "beta": 11.118069316124823,
+              "mu_pse": -0.050790696654690014,
+              "pse_ratio": 0.9504775878534503,
+              "r2": 0.9744951882419896
+            }
+          },
+          "pse_ratio": 0.9683277447366554,
+          "r2": 0.9888118073063724
+        },
+        "records": [
+          {
+            "delta_logit": 0.15626171231269836,
+            "log_ratio": -0.4,
+            "orientation_deg": 0
+          },
+          {
+            "delta_logit": -2.812473221216351,
+            "log_ratio": -0.4,
+            "orientation_deg": 90
+          },
+          {
+            "delta_logit": -5.406219161930494,
+            "log_ratio": -0.4,
+            "orientation_deg": 180
+          },
+          {
+            "delta_logit": -3.5624771416187286,
+            "log_ratio": -0.4,
+            "orientation_deg": 270
+          },
+          {
+            "delta_logit": 0.25000593066215515,
+            "log_ratio": -0.32,
+            "orientation_deg": 0
+          },
+          {
+            "delta_logit": -2.2812199629843235,
+            "log_ratio": -0.32,
+            "orientation_deg": 90
+          },
+          {
+            "delta_logit": -5.374973961967044,
+            "log_ratio": -0.32,
+            "orientation_deg": 180
+          },
+          {
+            "delta_logit": -2.7187339034862816,
+            "log_ratio": -0.32,
+            "orientation_deg": 270
+          },
+          {
+            "delta_logit": 1.2500000949949026,
+            "log_ratio": -0.24,
+            "orientation_deg": 0
+          },
+          {
+            "delta_logit": -2.2187286484986544,
+            "log_ratio": -0.24,
+            "orientation_deg": 90
+          },
+          {
+            "delta_logit": -4.937479391577654,
+            "log_ratio": -0.24,
+            "orientation_deg": 180
+          },
+          {
+            "delta_logit": -1.718743996694684,
+            "log_ratio": -0.24,
+            "orientation_deg": 270
+          },
+          {
+            "delta_logit": 1.968739542644471,
+            "log_ratio": -0.16,
+            "orientation_deg": 0
+          },
+          {
+            "delta_logit": -1.9999662283807993,
+            "log_ratio": -0.16,
+            "orientation_deg": 90
+          },
+          {
+            "delta_logit": -4.968728804611601,
+            "log_ratio": -0.16,
+            "orientation_deg": 180
+          },
+          {
+            "delta_logit": -2.0937454998493195,
+            "log_ratio": -0.16,
+            "orientation_deg": 270
+          },
+          {
+            "delta_logit": 2.187508027534932,
+            "log_ratio": -0.08,
+            "orientation_deg": 0
+          },
+          {
+            "delta_logit": -0.06248197332024574,
+            "log_ratio": -0.08,
+            "orientation_deg": 90
+          },
+          {
+            "delta_logit": -3.68747789808549,
+            "log_ratio": -0.08,
+            "orientation_deg": 180
+          },
+          {
+            "delta_logit": 0.031243236735463142,
+            "log_ratio": -0.08,
+            "orientation_deg": 270
+          },
+          {
+            "delta_logit": 2.9999921936541796,
+            "log_ratio": 0.0,
+            "orientation_deg": 0
+          },
+          {
+            "delta_logit": 0.6250048726797104,
+            "log_ratio": 0.0,
+            "orientation_deg": 90
+          },
+          {
+            "delta_logit": -3.031240076990798,
+            "log_ratio": 0.0,
+            "orientation_deg": 180
+          },
+          {
+            "delta_logit": 0.49998526088893414,
+            "log_ratio": 0.0,
+            "orientation_deg": 270
+          },
+          {
+            "delta_logit": 4.124983467394486,
+            "log_ratio": 0.08,
+            "orientation_deg": 0
+          },
+          {
+            "delta_logit": 1.7499926146119833,
+            "log_ratio": 0.08,
+            "orientation_deg": 90
+          },
+          {
+            "delta_logit": -1.9062466407194734,
+            "log_ratio": 0.08,
+            "orientation_deg": 180
+          },
+          {
+            "delta_logit": 1.8749724719673395,
+            "log_ratio": 0.08,
+            "orientation_deg": 270
+          },
+          {
+            "delta_logit": 4.437461246503517,
+            "log_ratio": 0.16,
+            "orientation_deg": 0
+          },
+          {
+            "delta_logit": 1.7812457289546728,
+            "log_ratio": 0.16,
+            "orientation_deg": 90
+          },
+          {
+            "delta_logit": -1.2812541695311666,
+            "log_ratio": 0.16,
+            "orientation_deg": 180
+          },
+          {
+            "delta_logit": 2.718715903814882,
+            "log_ratio": 0.16,
+            "orientation_deg": 270
+          },
+          {
+            "delta_logit": 4.749972809222527,
+            "log_ratio": 0.24,
+            "orientation_deg": 0
+          },
+          {
+            "delta_logit": 2.4374852781184018,
+            "log_ratio": 0.24,
+            "orientation_deg": 90
+          },
+          {
+            "delta_logit": -1.7499971818178892,
+            "log_ratio": 0.24,
+            "orientation_deg": 180
+          },
+          {
+            "delta_logit": 3.1562255453318357,
+            "log_ratio": 0.24,
+            "orientation_deg": 270
+          },
+          {
+            "delta_logit": 5.031211599824019,
+            "log_ratio": 0.32,
+            "orientation_deg": 0
+          },
+          {
+            "delta_logit": 2.312494541052729,
+            "log_ratio": 0.32,
+            "orientation_deg": 90
+          },
+          {
+            "delta_logit": -0.906253632158041,
+            "log_ratio": 0.32,
+            "orientation_deg": 180
+          },
+          {
+            "delta_logit": 3.9062239232007414,
+            "log_ratio": 0.32,
+            "orientation_deg": 270
+          },
+          {
+            "delta_logit": 5.1874671439873055,
+            "log_ratio": 0.4,
+            "orientation_deg": 0
+          },
+          {
+            "delta_logit": 2.4999808371067047,
+            "log_ratio": 0.4,
+            "orientation_deg": 90
+          },
+          {
+            "delta_logit": -0.6875102072954178,
+            "log_ratio": 0.4,
+            "orientation_deg": 180
+          },
+          {
+            "delta_logit": 4.437470953678712,
+            "log_ratio": 0.4,
+            "orientation_deg": 270
+          }
+        ],
+        "strength": 2.6
+      },
+      "muller_lyer": {
+        "detached": false,
+        "family": "muller_lyer",
+        "fit": {
+          "beta": 5.013854321017088,
+          "beta_ci95": [
+            1.9665941656372339,
+            5.62909964773447
+          ],
+          "mu_ci95": [
+            -0.4578244018881668,
+            -0.14137871061399362
+          ],
+          "mu_pse": -0.2299773336274616,
+          "n_orientations": 4,
+          "n_points": 11,
+          "per_orientation": {
+            "0": {
+              "beta": 3.1624615708749566,
+              "mu_pse": -0.6732150648040939,
+              "pse_ratio": 0.5100660433902687,
+              "r2": 0.7575524855269538
+            },
+            "180": {
+              "beta": 8.628771677985664,
+              "mu_pse": 0.22943859774196113,
+              "pse_ratio": 1.257893627342878,
+              "r2": 0.9625747238442885
+            },
+            "270": {
+              "beta": 5.02726876288469,
+              "mu_pse": -0.3547781815513834,
+              "pse_ratio": 0.7013289936652988,
+              "r2": 0.9059413954395581
+            },
+            "90": {
+              "beta": 6.3521158177103,
+              "mu_pse": -0.3234309456786878,
+              "pse_ratio": 0.7236619281803413,
+              "r2": 0.9878916323704026
+            }
+          },
+          "pse_ratio": 0.7945516119020657,
+          "r2": 0.9799478292329009
+        },
+        "records": [
+          {
+            "delta_logit": 1.249986725859344,
+            "log_ratio": -0.4,
+            "orientation_deg": 0
+          },
+          {
+            "delta_logit": -0.5312263444066048,
+            "log_ratio": -0.4,
+            "orientation_deg": 90
+          },
+          {
+            "delta_logit": -3.1248993943445385,
+            "log_ratio": -0.4,
+            "orientation_deg": 180
+          },
+          {
+            "delta_logit": -0.09380241483449936,
+            "log_ratio": -0.4,
+            "orientation_deg": 270
+          },
+          {
+            "delta_logit": 0.9062452241778374,
+            "log_ratio": -0.32,
+            "orientation_deg": 0
+          },
+          {
+            "delta_logit": 0.18748737126588821,
+            "log_ratio": -0.32,
+            "orientation_deg": 90
+          },
+          {
+            "delta_logit": -3.0311822164803743,
+            "log_ratio": -0.32,
+            "orientation_deg": 180
+          },
+          {
+            "delta_logit": 0.46872419863939285,
+            "log_ratio": -0.32,
+            "orientation_deg": 270
+          },
+          {
+            "delta_logit": 1.5312295770272613,
+            "log_ratio": -0.24,
+            "orientation_deg": 0
+          },
+          {
+            "delta_logit": 0.312461294233799,
+            "log_ratio": -0.24,
+            "orientation_deg": 90
+          },
+          {
+            "delta_logit": -2.5936906789429486,
+            "log_ratio": -0.24,
+            "orientation_deg": 180
+          },
+          {
+            "delta_logit": -0.06251375377178192,
+            "log_ratio": -0.24,
+            "orientation_deg": 270
+          },
+          {
+            "delta_logit": 0.9686882868409157,
+            "log_ratio": -0.16,
+            "orientation_deg": 0
+          },
+          {
+            "delta_logit": 1.0937198009341955,
+            "log_ratio": -0.16,
+            "orientation_deg": 90
+          },
+          {
+            "delta_logit": -1.968707880936563,
+            "log_ratio": -0.16,
+            "orientation_deg": 180
+          },
+          {
+            "delta_logit": 1.0624208888038993,
+            "log_ratio": -0.16,
+            "orientation_deg": 270
+          },
+          {
+            "delta_logit": 1.4374420130625367,
+            "log_ratio": -0.08,
+            "orientation_deg": 0
+          },
+          {
+            "delta_logit": 1.6562230754643679,
+            "log_ratio": -0.08,
+            "orientation_deg": 90
+          },
+          {
+            "delta_logit": -2.34371402207762,
+            "log_ratio": -0.08,
+            "orientation_deg": 180
+          },
+          {
+            "delta_logit": 1.4374334923923016,
+            "log_ratio": -0.08,
+            "orientation_deg": 270
+          },
+          {
+            "delta_logit": 2.312465268652886,
+            "log_ratio": 0.0,
+            "orientation_deg": 0
+          },
+          {
+            "delta_logit": 2.0937010226771235,
+            "log_ratio": 0.0,
+            "orientation_deg": 90
+          },
+          {
+            "delta_logit": -1.93740876019001,
+            "log_ratio": 0.0,
+            "orientation_deg": 180
+          },
+          {
+            "delta_logit": 1.6249083615839481,
+            "log_ratio": 0.0,
+            "orientation_deg": 270
+          },
+          {
+            "delta_logit": 2.9062232091091573,
+            "log_ratio": 0.08,
+            "orientation_deg": 0
+          },
+          {
+            "delta_logit": 2.4686993840150535,
+            "log_ratio": 0.08,
+            "orientation_deg": 90
+          },
+          {
+            "delta_logit": -1.1249752379953861,
+            "log_ratio": 0.08,
+            "orientation_deg": 180
+          },
+          {
+            "delta_logit": 2.906199193559587,
+            "log_ratio": 0.08,
+            "orientation_deg": 270
+          },
+          {
+            "delta_logit": 3.5936220039147884,
+            "log_ratio": 0.16,
+            "orientation_deg": 0
+          },
+          {
+            "delta_logit": 3.406173582188785,
+            "log_ratio": 0.16,
+            "orientation_deg": 90
+          },
+          {
+            "delta_logit": -0.8124606590718031,
+            "log_ratio": 0.16,
+            "orientation_deg": 180
+          },
+          {
+            "delta_logit": 3.7186720659956336,
+            "log_ratio": 0.16,
+            "orientation_deg": 270
+          },
+          {
+            "delta_logit": 3.9998758188448846,
+            "log_ratio": 0.24,
+            "orientation_deg": 0
+          },
+          {
+            "delta_logit": 3.3749414873309433,
+            "log_ratio": 0.24,
+            "orientation_deg": 90
+          },
+          {
+            "delta_logit": -0.12497898936271667,
+            "log_ratio": 0.24,
+            "orientation_deg": 180
+          },
+          {
+            "delta_logit": 3.2186657092534006,
+            "log_ratio": 0.24,
+            "orientation_deg": 270
+          },
+          {
+            "delta_logit": 4.593633976066485,
+            "log_ratio": 0.32,
+            "orientation_deg": 0
+          },
+          {
+            "delta_logit": 3.5000192034058273,
+            "log_ratio": 0.32,
+            "orientation_deg": 90
+          },
+          {
+            "delta_logit": 0.7187596671283245,
+            "log_ratio": 0.32,
+            "orientation_deg": 180
+          },
+          {
+            "delta_logit": 3.312538865953684,
+            "log_ratio": 0.32,
+            "orientation_deg": 270
+          },
+          {
+            "delta_logit": 4.531151913572103,
+            "log_ratio": 0.4,
+            "orientation_deg": 0
+          },
+          {
+            "delta_logit": 3.9062172228004783,
+            "log_ratio": 0.4,
+            "orientation_deg": 90
+          },
+          {
+            "delta_logit": 2.4374686824157834,
+            "log_ratio": 0.4,
+            "orientation_deg": 180
+          },
+          {
+            "delta_logit": 4.03114507580176,
+            "log_ratio": 0.4,
+            "orientation_deg": 270
+          }
+        ],
+        "strength": 45.0
+      },
+      "ponzo": {
+        "detached": false,
+        "family": "ponzo",
+        "fit": {
+          "beta": 5.321679497257688,
+          "beta_ci95": [
+            0.910380782390273,
+            5.2503747981775915
+          ],
+          "mu_ci95": [
+            -0.23113091262771981,
+            0.14698156300447762
+          ],
+          "mu_pse": -0.01821388808001006,
+          "n_orientations": 4,
+          "n_points": 11,
+          "per_orientation": {
+            "0": {
+              "beta": 4.043030844328909,
+              "mu_pse": -0.5545617699605232,
+              "pse_ratio": 0.5743238920381925,
+              "r2": 0.9522243806386129
+            },
+            "180": {
+              "beta": 3.0794862117108575,
+              "mu_pse": 1.0538888993314266,
+              "pse_ratio": 2.8687858725221655,
+              "r2": 0.8747100893063087
+            },
+            "270": {
+              "beta": 6.9007765189912185,
+              "mu_pse": -0.06296382079836277,
+              "pse_ratio": 0.9389774445289091,
+              "r2": 0.9288844071577563
+            },
+            "90": {
+              "beta": 5.250061438760195,
+              "mu_pse": -0.19567058657906103,
+              "pse_ratio": 0.822283061144953,
+              "r2": 0.912811462357601
+            }
+          },
+          "pse_ratio": 0.9819509822852331,
+          "r2": 0.9678240003472919
+        },
+        "records": [
+          {
+            "delta_logit": 0.7187374457716942,
+            "log_ratio": -0.4,
+            "orientation_deg": 0
+          },
+          {
+            "delta_logit": -1.4687419161200523,
+            "log_ratio": -0.4,
+            "orientation_deg": 90
+          },
+          {
+            "delta_logit": -4.6874934325460345,
+            "log_ratio": -0.4,
+            "orientation_deg": 180
+          },
+          {
+            "delta_logit": -1.2186975702643394,
+            "log_ratio": -0.4,
+            "orientation_deg": 270
+          },
+          {
+            "delta_logit": 0.749974925071001,
+            "log_ratio": -0.32,
+            "orientation_deg": 0
+          },
+          {
+            "delta_logit": 0.031223878264427185,
+            "log_ratio": -0.32,
+            "orientation_deg": 90
+          },
+          {
+            "delta_logit": -4.749942983034998,
+            "log_ratio": -0.32,
+            "orientation_deg": 180
+          },
+          {
+            "delta_logit": -1.031233750283718,
+            "log_ratio": -0.32,
+            "orientation_deg": 270
+          },
+          {
+            "delta_logit": 1.4374844767153263,
+            "log_ratio": -0.24,
+            "orientation_deg": 0
+          },
+          {
+            "delta_logit": -0.6250314339995384,
+            "log_ratio": -0.24,
+            "orientation_deg": 90
+          },
+          {
+            "delta_logit": -5.18738617002964,
+            "log_ratio": -0.24,
+            "orientation_deg": 180
+          },
+          {
+            "delta_logit": -1.9686961080878973,
+            "log_ratio": -0.24,
+            "orientation_deg": 270
+          },
+          {
+            "delta_logit": 1.7187510142102838,
+            "log_ratio": -0.16,
+            "orientation_deg": 0
+          },
+          {
+            "delta_logit": -3.483891487121582e-05,
+            "log_ratio": -0.16,
+            "orientation_deg": 90
+          },
+          {
+            "delta_logit": -4.3436522737611085,
+            "log_ratio": -0.16,
+            "orientation_deg": 180
+          },
+          {
+            "delta_logit": -1.218711320310831,
+            "log_ratio": -0.16,
+            "orientation_deg": 270
+          },
+          {
+            "delta_logit": 1.531242716126144,
+            "log_ratio": -0.08,
+            "orientation_deg": 0
+          },
+          {
+            "delta_logit": 0.6249590441584587,
+            "log_ratio": -0.08,
+            "orientation_deg": 90
+          },
+          {
+            "delta_logit": -3.781245701946318,
+            "log_ratio": -0.08,
+            "orientation_deg": 180
+          },
+          {
+            "delta_logit": 0.031261563301086426,
+            "log_ratio": -0.08,
+            "orientation_deg": 270
+          },
+          {
+            "delta_logit": 2.2812165524810553,
+            "log_ratio": 0.0,
+            "orientation_deg": 0
+          },
+          {
+            "delta_logit": 1.1249848864972591,
+            "log_ratio": 0.0,
+            "orientation_deg": 90
+          },
+          {
+            "delta_logit": -3.4375193789601326,
+            "log_ratio": 0.0,
+            "orientation_deg": 180
+          },
+          {
+            "delta_logit": 0.4062409847974777,
+            "log_ratio": 0.0,
+            "orientation_deg": 270
+          },
+          {
+            "delta_logit": 2.781211543828249,
+            "log_ratio": 0.08,
+            "orientation_deg": 0
+          },
+          {
+            "delta_logit": 1.718707863241434,
+            "log_ratio": 0.08,
+            "orientation_deg": 90
+          },
+          {
+            "delta_logit": -2.812480191234499,
+            "log_ratio": 0.08,
+            "orientation_deg": 180
+          },
+          {
+            "delta_logit": 0.9062039889395237,
+            "log_ratio": 0.08,
+            "orientation_deg": 270
+          },
+          {
+            "delta_logit": 3.2812204170040786,
+            "log_ratio": 0.16,
+            "orientation_deg": 0
+          },
+          {
+            "delta_logit": 2.1874041883274913,
+            "log_ratio": 0.16,
+            "orientation_deg": 90
+          },
+          {
+            "delta_logit": -2.4999535246752203,
+            "log_ratio": 0.16,
+            "orientation_deg": 180
+          },
+          {
+            "delta_logit": 2.124999402090907,
+            "log_ratio": 0.16,
+            "orientation_deg": 270
+          },
+          {
+            "delta_logit": 3.406205601990223,
+            "log_ratio": 0.24,
+            "orientation_deg": 0
+          },
+          {
+            "delta_logit": 2.781136942561716,
+            "log_ratio": 0.24,
+            "orientation_deg": 90
+          },
+          {
+            "delta_logit": -2.4687589616514742,
+            "log_ratio": 0.24,
+            "orientation_deg": 180
+          },
+          {
+            "delta_logit": 2.8749967431649566,
+            "log_ratio": 0.24,
+            "orientation_deg": 270
+          },
+          {
+            "delta_logit": 3.406270125648007,
+            "log_ratio": 0.32,
+            "orientation_deg": 0
+          },
+          {
+            "delta_logit": 1.6874522734433413,
+            "log_ratio": 0.32,
+            "orientation_deg": 90
+          },
+          {
+            "delta_logit": -2.000004625413567,
+            "log_ratio": 0.32,
+            "orientation_deg": 180
+          },
+          {
+            "delta_logit": 2.7187199275940657,
+            "log_ratio": 0.32,
+            "orientation_deg": 270
+          },
+          {
+            "delta_logit": 4.1249459204263985,
+            "log_ratio": 0.4,
+            "orientation_deg": 0
+          },
+          {
+            "delta_logit": 2.499902669340372,
+            "log_ratio": 0.4,
+            "orientation_deg": 90
+          },
+          {
+            "delta_logit": -2.281187498010695,
+            "log_ratio": 0.4,
+            "orientation_deg": 180
+          },
+          {
+            "delta_logit": 1.9686640873551369,
+            "log_ratio": 0.4,
+            "orientation_deg": 270
+          }
+        ],
+        "strength": 40.0
+      }
+    },
+    "raster_stratified": {
+      "corridor": {
+        "0": {
+          "delta_mu": 0.06988294111108462,
+          "frac_reduction": 0.1385669855526753,
+          "mu_base": -0.5043260545241427,
+          "mu_h2": -0.4344431134130581
+        },
+        "180": {
+          "delta_mu": -0.11235374930905384,
+          "frac_reduction": 0.16579073417272422,
+          "mu_base": 0.6776841291504347,
+          "mu_h2": 0.5653303798413809
+        },
+        "270": {
+          "delta_mu": -0.03245275213143803,
+          "frac_reduction": 0.19987985034209552,
+          "mu_base": 0.16236129892980686,
+          "mu_h2": 0.12990854679836883
+        },
+        "90": {
+          "delta_mu": -0.011774890499605575,
+          "frac_reduction": -0.30120089370516473,
+          "mu_base": -0.0390931459557076,
+          "mu_h2": -0.050868036455313174
+        }
+      },
+      "ebbinghaus": {
+        "0": {
+          "delta_mu": 0.005039121889989839,
+          "frac_reduction": 0.012518939897640764,
+          "mu_base": -0.40251985640888643,
+          "mu_h2": -0.3974807345188966
+        },
+        "180": {
+          "delta_mu": 0.010850172356446586,
+          "frac_reduction": -0.02106954054290869,
+          "mu_base": 0.5149695758362607,
+          "mu_h2": 0.5258197481927073
+        },
+        "270": {
+          "delta_mu": -0.00408530245310245,
+          "frac_reduction": -0.07806075242256989,
+          "mu_base": -0.052334910006853294,
+          "mu_h2": -0.056420212459955744
+        },
+        "90": {
+          "delta_mu": -0.006555574431434702,
+          "frac_reduction": -0.14819840212825958,
+          "mu_base": -0.04423512222325531,
+          "mu_h2": -0.050790696654690014
+        }
+      },
+      "muller_lyer": {
+        "0": {
+          "delta_mu": -0.016963967821165937,
+          "frac_reduction": -0.025849812517124444,
+          "mu_base": -0.6562510969829279,
+          "mu_h2": -0.6732150648040939
+        },
+        "180": {
+          "delta_mu": -0.0019254228127164041,
+          "frac_reduction": 0.008322049418489316,
+          "mu_base": 0.23136402055467753,
+          "mu_h2": 0.22943859774196113
+        },
+        "270": {
+          "delta_mu": -0.005101842344151175,
+          "frac_reduction": -0.014590184613914122,
+          "mu_base": -0.34967633920723223,
+          "mu_h2": -0.3547781815513834
+        },
+        "90": {
+          "delta_mu": -0.006251859443567875,
+          "frac_reduction": -0.019710818634912988,
+          "mu_base": -0.3171790862351199,
+          "mu_h2": -0.3234309456786878
+        }
+      },
+      "ponzo": {
+        "0": {
+          "delta_mu": 0.004547705221066178,
+          "frac_reduction": 0.008133836793928702,
+          "mu_base": -0.5591094751815894,
+          "mu_h2": -0.5545617699605232
+        },
+        "180": {
+          "delta_mu": 0.06968077729079969,
+          "frac_reduction": -0.0707988236739255,
+          "mu_base": 0.9842081220406269,
+          "mu_h2": 1.0538888993314266
+        },
+        "270": {
+          "delta_mu": -0.018024250659208367,
+          "frac_reduction": -0.40107750482251314,
+          "mu_base": -0.0449395701391544,
+          "mu_h2": -0.06296382079836277
+        },
+        "90": {
+          "delta_mu": -0.011893993605232467,
+          "frac_reduction": -0.06471985040513989,
+          "mu_base": -0.18377659297382856,
+          "mu_h2": -0.19567058657906103
+        }
+      }
+    }
+  },
+  "llm_inducer": {
+    "constancy_3d": {
+      "conflict_acc_2d": 0.7083333333333334,
+      "conflict_acc_3d": 0.3333333333333333,
+      "conflict_margin_2d": 2.2864296212016293,
+      "conflict_margin_3d": -1.540360075669014,
+      "conflict_n": 24,
+      "congruent_acc_2d": 0.9166666666666666,
+      "congruent_acc_3d": 0.9166666666666666,
+      "congruent_n": 12
+    },
+    "families": {
+      "corridor": {
+        "detached": false,
+        "family": "corridor",
+        "fit": {
+          "beta": 2.730882114915466,
+          "beta_ci95": [
+            0.9948110321087207,
+            3.4159624497185788
+          ],
+          "mu_ci95": [
+            -0.02149743206910413,
+            0.3245408349342397
+          ],
+          "mu_pse": 0.09861108442027279,
+          "n_orientations": 4,
+          "n_points": 11,
+          "per_orientation": {
+            "0": {
+              "beta": 2.3419505291414553,
+              "mu_pse": -0.5425942286097322,
+              "pse_ratio": 0.5812384294450902,
+              "r2": 0.8533933624010941
+            },
+            "180": {
+              "beta": 2.2391582911315138,
+              "mu_pse": 0.7375389785260997,
+              "pse_ratio": 2.090783714131156,
+              "r2": 0.930505971769324
+            },
+            "270": {
+              "beta": 4.197375696611015,
+              "mu_pse": 0.12785594248595836,
+              "pse_ratio": 1.1363892854895452,
+              "r2": 0.9474750548532274
+            },
+            "90": {
+              "beta": 2.132216462524459,
+              "mu_pse": 0.1034268013081911,
+              "pse_ratio": 1.1089646156349253,
+              "r2": 0.7758088318049163
+            }
+          },
+          "pse_ratio": 1.1036369944610633,
+          "r2": 0.9765562304980588
+        },
+        "records": [
+          {
+            "delta_logit": 0.5624891109764576,
+            "log_ratio": -0.4,
+            "orientation_deg": 0
+          },
+          {
+            "delta_logit": -1.9062401372939348,
+            "log_ratio": -0.4,
+            "orientation_deg": 90
+          },
+          {
+            "delta_logit": -2.3749795560725033,
+            "log_ratio": -0.4,
+            "orientation_deg": 180
+          },
+          {
+            "delta_logit": -2.218729036860168,
+            "log_ratio": -0.4,
+            "orientation_deg": 270
+          },
+          {
+            "delta_logit": 0.6874916180968285,
+            "log_ratio": -0.32,
+            "orientation_deg": 0
+          },
+          {
+            "delta_logit": -1.03123002871871,
+            "log_ratio": -0.32,
+            "orientation_deg": 90
+          },
+          {
+            "delta_logit": -2.3749911240302026,
+            "log_ratio": -0.32,
+            "orientation_deg": 180
+          },
+          {
+            "delta_logit": -1.624970892444253,
+            "log_ratio": -0.32,
+            "orientation_deg": 270
+          },
+          {
+            "delta_logit": 0.37501275539398193,
+            "log_ratio": -0.24,
+            "orientation_deg": 0
+          },
+          {
+            "delta_logit": -0.9062353745102882,
+            "log_ratio": -0.24,
+            "orientation_deg": 90
+          },
+          {
+            "delta_logit": -1.8749889987520874,
+            "log_ratio": -0.24,
+            "orientation_deg": 180
+          },
+          {
+            "delta_logit": -1.3749598748981953,
+            "log_ratio": -0.24,
+            "orientation_deg": 270
+          },
+          {
+            "delta_logit": 0.5937515087425709,
+            "log_ratio": -0.16,
+            "orientation_deg": 0
+          },
+          {
+            "delta_logit": -0.437500923871994,
+            "log_ratio": -0.16,
+            "orientation_deg": 90
+          },
+          {
+            "delta_logit": -1.9999981294386089,
+            "log_ratio": -0.16,
+            "orientation_deg": 180
+          },
+          {
+            "delta_logit": -1.5937071684747934,
+            "log_ratio": -0.16,
+            "orientation_deg": 270
+          },
+          {
+            "delta_logit": 0.9062156733125448,
+            "log_ratio": -0.08,
+            "orientation_deg": 0
+          },
+          {
+            "delta_logit": 0.24998704344034195,
+            "log_ratio": -0.08,
+            "orientation_deg": 90
+          },
+          {
+            "delta_logit": -1.7187465564347804,
+            "log_ratio": -0.08,
+            "orientation_deg": 180
+          },
+          {
+            "delta_logit": -0.40624669939279556,
+            "log_ratio": -0.08,
+            "orientation_deg": 270
+          },
+          {
+            "delta_logit": 1.406235709786415,
+            "log_ratio": 0.0,
+            "orientation_deg": 0
+          },
+          {
+            "delta_logit": -1.6391277313232422e-06,
+            "log_ratio": 0.0,
+            "orientation_deg": 90
+          },
+          {
+            "delta_logit": -1.812489004805684,
+            "log_ratio": 0.0,
+            "orientation_deg": 180
+          },
+          {
+            "delta_logit": -0.5937293507158756,
+            "log_ratio": 0.0,
+            "orientation_deg": 270
+          },
+          {
+            "delta_logit": 1.8749891389161348,
+            "log_ratio": 0.08,
+            "orientation_deg": 0
+          },
+          {
+            "delta_logit": 0.0937497615814209,
+            "log_ratio": 0.08,
+            "orientation_deg": 90
+          },
+          {
+            "delta_logit": -1.4999970300123096,
+            "log_ratio": 0.08,
+            "orientation_deg": 180
+          },
+          {
+            "delta_logit": -0.4999556243419647,
+            "log_ratio": 0.08,
+            "orientation_deg": 270
+          },
+          {
+            "delta_logit": 1.7499949019402266,
+            "log_ratio": 0.16,
+            "orientation_deg": 0
+          },
+          {
+            "delta_logit": 0.09374657273292542,
+            "log_ratio": 0.16,
+            "orientation_deg": 90
+          },
+          {
+            "delta_logit": -1.531231359578669,
+            "log_ratio": 0.16,
+            "orientation_deg": 180
+          },
+          {
+            "delta_logit": 0.0312533974647522,
+            "log_ratio": 0.16,
+            "orientation_deg": 270
+          },
+          {
+            "delta_logit": 1.9062473950907588,
+            "log_ratio": 0.24,
+            "orientation_deg": 0
+          },
+          {
+            "delta_logit": 0.124999038875103,
+            "log_ratio": 0.24,
+            "orientation_deg": 90
+          },
+          {
+            "delta_logit": -1.249991536140442,
+            "log_ratio": 0.24,
+            "orientation_deg": 180
+          },
+          {
+            "delta_logit": 0.2812477722764015,
+            "log_ratio": 0.24,
+            "orientation_deg": 270
+          },
+          {
+            "delta_logit": 1.9062232775613666,
+            "log_ratio": 0.32,
+            "orientation_deg": 0
+          },
+          {
+            "delta_logit": 0.3749941885471344,
+            "log_ratio": 0.32,
+            "orientation_deg": 90
+          },
+          {
+            "delta_logit": -0.8750034645199776,
+            "log_ratio": 0.32,
+            "orientation_deg": 180
+          },
+          {
+            "delta_logit": 1.031248977407813,
+            "log_ratio": 0.32,
+            "orientation_deg": 270
+          },
+          {
+            "delta_logit": 2.374973274767399,
+            "log_ratio": 0.4,
+            "orientation_deg": 0
+          },
+          {
+            "delta_logit": 0.37498221546411514,
+            "log_ratio": 0.4,
+            "orientation_deg": 90
+          },
+          {
+            "delta_logit": -0.6249902173876762,
+            "log_ratio": 0.4,
+            "orientation_deg": 180
+          },
+          {
+            "delta_logit": 1.4687423184514046,
+            "log_ratio": 0.4,
+            "orientation_deg": 270
+          }
+        ],
+        "strength": 3.0
+      },
+      "ebbinghaus": {
+        "detached": false,
+        "family": "ebbinghaus",
+        "fit": {
+          "beta": 11.525644986138712,
+          "beta_ci95": [
+            3.1600235141988677,
+            9.97915004720643
+          ],
+          "mu_ci95": [
+            -0.06932553980938512,
+            0.1377248268272156
+          ],
+          "mu_pse": 0.010744685403075289,
+          "n_orientations": 4,
+          "n_points": 11,
+          "per_orientation": {
+            "0": {
+              "beta": 7.438562410384891,
+              "mu_pse": -0.3094270557430736,
+              "pse_ratio": 0.7338673008511394,
+              "r2": 0.9721659975933417
+            },
+            "180": {
+              "beta": 6.149053111316188,
+              "mu_pse": 0.4860099643005721,
+              "pse_ratio": 1.625816196251885,
+              "r2": 0.9613706262938064
+            },
+            "270": {
+              "beta": 15.71686880999224,
+              "mu_pse": -0.03850789338337376,
+              "pse_ratio": 0.9622241095060537,
+              "r2": 0.9945162996511001
+            },
+            "90": {
+              "beta": 11.236468745272003,
+              "mu_pse": 0.03310775300685025,
+              "pse_ratio": 1.033661913419984,
+              "r2": 0.9876029818097057
+            }
+          },
+          "pse_ratio": 1.0108026168343691,
+          "r2": 0.992381663684477
+        },
+        "records": [
+          {
+            "delta_logit": -0.37498657405376434,
+            "log_ratio": -0.4,
+            "orientation_deg": 0
+          },
+          {
+            "delta_logit": -3.6562214833684266,
+            "log_ratio": -0.4,
+            "orientation_deg": 90
+          },
+          {
+            "delta_logit": -5.687468001735397,
+            "log_ratio": -0.4,
+            "orientation_deg": 180
+          },
+          {
+            "delta_logit": -3.6249777455814183,
+            "log_ratio": -0.4,
+            "orientation_deg": 270
+          },
+          {
+            "delta_logit": -0.437487855553627,
+            "log_ratio": -0.32,
+            "orientation_deg": 0
+          },
+          {
+            "delta_logit": -3.5312153678387403,
+            "log_ratio": -0.32,
+            "orientation_deg": 90
+          },
+          {
+            "delta_logit": -5.624974181118887,
+            "log_ratio": -0.32,
+            "orientation_deg": 180
+          },
+          {
+            "delta_logit": -3.093730016145855,
+            "log_ratio": -0.32,
+            "orientation_deg": 270
+          },
+          {
+            "delta_logit": 0.6250029727816582,
+            "log_ratio": -0.24,
+            "orientation_deg": 0
+          },
+          {
+            "delta_logit": -3.3124660556204617,
+            "log_ratio": -0.24,
+            "orientation_deg": 90
+          },
+          {
+            "delta_logit": -5.062477009370923,
+            "log_ratio": -0.24,
+            "orientation_deg": 180
+          },
+          {
+            "delta_logit": -2.3749837074428797,
+            "log_ratio": -0.24,
+            "orientation_deg": 270
+          },
+          {
+            "delta_logit": 1.0624940320849419,
+            "log_ratio": -0.16,
+            "orientation_deg": 0
+          },
+          {
+            "delta_logit": -3.406206902116537,
+            "log_ratio": -0.16,
+            "orientation_deg": 90
+          },
+          {
+            "delta_logit": -5.12497561366763,
+            "log_ratio": -0.16,
+            "orientation_deg": 180
+          },
+          {
+            "delta_logit": -2.6874847882427275,
+            "log_ratio": -0.16,
+            "orientation_deg": 270
+          },
+          {
+            "delta_logit": 1.625004967674613,
+            "log_ratio": -0.08,
+            "orientation_deg": 0
+          },
+          {
+            "delta_logit": -1.249976759776473,
+            "log_ratio": -0.08,
+            "orientation_deg": 90
+          },
+          {
+            "delta_logit": -3.937473730184138,
+            "log_ratio": -0.08,
+            "orientation_deg": 180
+          },
+          {
+            "delta_logit": -0.5000094650313258,
+            "log_ratio": -0.08,
+            "orientation_deg": 270
+          },
+          {
+            "delta_logit": 2.5624968125484884,
+            "log_ratio": 0.0,
+            "orientation_deg": 0
+          },
+          {
+            "delta_logit": -0.37499173916876316,
+            "log_ratio": 0.0,
+            "orientation_deg": 90
+          },
+          {
+            "delta_logit": -3.468737417133525,
+            "log_ratio": 0.0,
+            "orientation_deg": 180
+          },
+          {
+            "delta_logit": 0.5312313633039594,
+            "log_ratio": 0.0,
+            "orientation_deg": 270
+          },
+          {
+            "delta_logit": 3.781233919551596,
+            "log_ratio": 0.08,
+            "orientation_deg": 0
+          },
+          {
+            "delta_logit": 0.8437466965988278,
+            "log_ratio": 0.08,
+            "orientation_deg": 90
+          },
+          {
+            "delta_logit": -2.468741450458765,
+            "log_ratio": 0.08,
+            "orientation_deg": 180
+          },
+          {
+            "delta_logit": 1.999971080571413,
+            "log_ratio": 0.08,
+            "orientation_deg": 270
+          },
+          {
+            "delta_logit": 4.249966560862958,
+            "log_ratio": 0.16,
+            "orientation_deg": 0
+          },
+          {
+            "delta_logit": 1.187508286908269,
+            "log_ratio": 0.16,
+            "orientation_deg": 90
+          },
+          {
+            "delta_logit": -1.499999805353582,
+            "log_ratio": 0.16,
+            "orientation_deg": 180
+          },
+          {
+            "delta_logit": 2.9374661296606064,
+            "log_ratio": 0.16,
+            "orientation_deg": 270
+          },
+          {
+            "delta_logit": 4.718720957054757,
+            "log_ratio": 0.24,
+            "orientation_deg": 0
+          },
+          {
+            "delta_logit": 2.1249881624244153,
+            "log_ratio": 0.24,
+            "orientation_deg": 90
+          },
+          {
+            "delta_logit": -1.7812425666488707,
+            "log_ratio": 0.24,
+            "orientation_deg": 180
+          },
+          {
+            "delta_logit": 3.4687279635109007,
+            "log_ratio": 0.24,
+            "orientation_deg": 270
+          },
+          {
+            "delta_logit": 4.906224295147695,
+            "log_ratio": 0.32,
+            "orientation_deg": 0
+          },
+          {
+            "delta_logit": 2.4374924059957266,
+            "log_ratio": 0.32,
+            "orientation_deg": 90
+          },
+          {
+            "delta_logit": -1.0625025928020477,
+            "log_ratio": 0.32,
+            "orientation_deg": 180
+          },
+          {
+            "delta_logit": 4.281217936659232,
+            "log_ratio": 0.32,
+            "orientation_deg": 270
+          },
+          {
+            "delta_logit": 4.906227661413141,
+            "log_ratio": 0.4,
+            "orientation_deg": 0
+          },
+          {
+            "delta_logit": 2.343725360929966,
+            "log_ratio": 0.4,
+            "orientation_deg": 90
+          },
+          {
+            "delta_logit": -0.5000065341591835,
+            "log_ratio": 0.4,
+            "orientation_deg": 180
+          },
+          {
+            "delta_logit": 4.374967205105349,
+            "log_ratio": 0.4,
+            "orientation_deg": 270
+          }
+        ],
+        "strength": 2.6
+      },
+      "muller_lyer": {
+        "detached": false,
+        "family": "muller_lyer",
+        "fit": {
+          "beta": 5.346999963198366,
+          "beta_ci95": [
+            2.1128511176062275,
+            5.935155854067488
+          ],
+          "mu_ci95": [
+            -0.3745226727941292,
+            -0.09513015196632874
+          ],
+          "mu_pse": -0.1825015257636045,
+          "n_orientations": 4,
+          "n_points": 11,
+          "per_orientation": {
+            "0": {
+              "beta": 3.1235406264637424,
+              "mu_pse": -0.6901609225883802,
+              "pse_ratio": 0.5014953606408303,
+              "r2": 0.763601797947521
+            },
+            "180": {
+              "beta": 10.42474841568581,
+              "mu_pse": 0.26004725982506866,
+              "pse_ratio": 1.2969913808031577,
+              "r2": 0.965694130493024
+            },
+            "270": {
+              "beta": 5.419494451140425,
+              "mu_pse": -0.29633356312391484,
+              "pse_ratio": 0.7435393693360755,
+              "r2": 0.93431580819707
+            },
+            "90": {
+              "beta": 7.9394051851861995,
+              "mu_pse": -0.24458783145079743,
+              "pse_ratio": 0.7830272109290483,
+              "r2": 0.9908433748142779
+            }
+          },
+          "pse_ratio": 0.8331833726864948,
+          "r2": 0.9880417321412477
+        },
+        "records": [
+          {
+            "delta_logit": 1.2499966891482472,
+            "log_ratio": -0.4,
+            "orientation_deg": 0
+          },
+          {
+            "delta_logit": -1.4687168449163437,
+            "log_ratio": -0.4,
+            "orientation_deg": 90
+          },
+          {
+            "delta_logit": -3.3749092367943376,
+            "log_ratio": -0.4,
+            "orientation_deg": 180
+          },
+          {
+            "delta_logit": -0.46881318278610706,
+            "log_ratio": -0.4,
+            "orientation_deg": 270
+          },
+          {
+            "delta_logit": 0.9999703727662563,
+            "log_ratio": -0.32,
+            "orientation_deg": 0
+          },
+          {
+            "delta_logit": -0.4999905750155449,
+            "log_ratio": -0.32,
+            "orientation_deg": 90
+          },
+          {
+            "delta_logit": -3.124941115733236,
+            "log_ratio": -0.32,
+            "orientation_deg": 180
+          },
+          {
+            "delta_logit": 0.24997655302286148,
+            "log_ratio": -0.32,
+            "orientation_deg": 270
+          },
+          {
+            "delta_logit": 1.562499262392521,
+            "log_ratio": -0.24,
+            "orientation_deg": 0
+          },
+          {
+            "delta_logit": -0.03128901496529579,
+            "log_ratio": -0.24,
+            "orientation_deg": 90
+          },
+          {
+            "delta_logit": -2.8124250662513077,
+            "log_ratio": -0.24,
+            "orientation_deg": 180
+          },
+          {
+            "delta_logit": -0.2187654860317707,
+            "log_ratio": -0.24,
+            "orientation_deg": 270
+          },
+          {
+            "delta_logit": 0.968701895326376,
+            "log_ratio": -0.16,
+            "orientation_deg": 0
+          },
+          {
+            "delta_logit": 0.8437119387090206,
+            "log_ratio": -0.16,
+            "orientation_deg": 90
+          },
+          {
+            "delta_logit": -2.2187142930924892,
+            "log_ratio": -0.16,
+            "orientation_deg": 180
+          },
+          {
+            "delta_logit": 0.6561881229281425,
+            "log_ratio": -0.16,
+            "orientation_deg": 270
+          },
+          {
+            "delta_logit": 1.5311835743486881,
+            "log_ratio": -0.08,
+            "orientation_deg": 0
+          },
+          {
+            "delta_logit": 1.4062268594279885,
+            "log_ratio": -0.08,
+            "orientation_deg": 90
+          },
+          {
+            "delta_logit": -2.5936894631013274,
+            "log_ratio": -0.08,
+            "orientation_deg": 180
+          },
+          {
+            "delta_logit": 1.1561930133029819,
+            "log_ratio": -0.08,
+            "orientation_deg": 270
+          },
+          {
+            "delta_logit": 2.281258699018508,
+            "log_ratio": 0.0,
+            "orientation_deg": 0
+          },
+          {
+            "delta_logit": 1.781215051189065,
+            "log_ratio": 0.0,
+            "orientation_deg": 90
+          },
+          {
+            "delta_logit": -2.3123738490976393,
+            "log_ratio": 0.0,
+            "orientation_deg": 180
+          },
+          {
+            "delta_logit": 1.4998987261205912,
+            "log_ratio": 0.0,
+            "orientation_deg": 270
+          },
+          {
+            "delta_logit": 2.9062424139119685,
+            "log_ratio": 0.08,
+            "orientation_deg": 0
+          },
+          {
+            "delta_logit": 2.1561964354477823,
+            "log_ratio": 0.08,
+            "orientation_deg": 90
+          },
+          {
+            "delta_logit": -1.4999534618109465,
+            "log_ratio": 0.08,
+            "orientation_deg": 180
+          },
+          {
+            "delta_logit": 2.7499355133622885,
+            "log_ratio": 0.08,
+            "orientation_deg": 270
+          },
+          {
+            "delta_logit": 3.59363992838189,
+            "log_ratio": 0.16,
+            "orientation_deg": 0
+          },
+          {
+            "delta_logit": 2.9686841093935072,
+            "log_ratio": 0.16,
+            "orientation_deg": 90
+          },
+          {
+            "delta_logit": -1.343702639453113,
+            "log_ratio": 0.16,
+            "orientation_deg": 180
+          },
+          {
+            "delta_logit": 3.624897371046245,
+            "log_ratio": 0.16,
+            "orientation_deg": 270
+          },
+          {
+            "delta_logit": 4.062322872923687,
+            "log_ratio": 0.24,
+            "orientation_deg": 0
+          },
+          {
+            "delta_logit": 3.1249117595143616,
+            "log_ratio": 0.24,
+            "orientation_deg": 90
+          },
+          {
+            "delta_logit": -0.3124780096113682,
+            "log_ratio": 0.24,
+            "orientation_deg": 180
+          },
+          {
+            "delta_logit": 3.2811817936599255,
+            "log_ratio": 0.24,
+            "orientation_deg": 270
+          },
+          {
+            "delta_logit": 4.406167800305411,
+            "log_ratio": 0.32,
+            "orientation_deg": 0
+          },
+          {
+            "delta_logit": 3.3438021382316947,
+            "log_ratio": 0.32,
+            "orientation_deg": 90
+          },
+          {
+            "delta_logit": 0.531267898157239,
+            "log_ratio": 0.32,
+            "orientation_deg": 180
+          },
+          {
+            "delta_logit": 3.2186954226344824,
+            "log_ratio": 0.32,
+            "orientation_deg": 270
+          },
+          {
+            "delta_logit": 4.406138893216848,
+            "log_ratio": 0.4,
+            "orientation_deg": 0
+          },
+          {
+            "delta_logit": 3.718711799941957,
+            "log_ratio": 0.4,
+            "orientation_deg": 90
+          },
+          {
+            "delta_logit": 2.06245188601315,
+            "log_ratio": 0.4,
+            "orientation_deg": 180
+          },
+          {
+            "delta_logit": 3.874901980627328,
+            "log_ratio": 0.4,
+            "orientation_deg": 270
+          }
+        ],
+        "strength": 45.0
+      },
+      "ponzo": {
+        "detached": false,
+        "family": "ponzo",
+        "fit": {
+          "beta": 5.795008773056747,
+          "beta_ci95": [
+            1.1375993810687375,
+            5.6954587331702715
+          ],
+          "mu_ci95": [
+            -0.2127152367530457,
+            0.12731613326171157
+          ],
+          "mu_pse": -0.028502712888762077,
+          "n_orientations": 4,
+          "n_points": 11,
+          "per_orientation": {
+            "0": {
+              "beta": 4.07358730153164,
+              "mu_pse": -0.5691096172905474,
+              "pse_ratio": 0.5660291970074735,
+              "r2": 0.9479533266657125
+            },
+            "180": {
+              "beta": 3.62165172246785,
+              "mu_pse": 0.8503474618794619,
+              "pse_ratio": 2.340459931267296,
+              "r2": 0.9682089592164469
+            },
+            "270": {
+              "beta": 6.550361326580128,
+              "mu_pse": -0.04678559531751777,
+              "pse_ratio": 0.9542919803268765,
+              "r2": 0.9290042117665043
+            },
+            "90": {
+              "beta": 6.635942711093451,
+              "mu_pse": -0.15615121893551365,
+              "pse_ratio": 0.8554298234025958,
+              "r2": 0.9265003372254521
+            }
+          },
+          "pse_ratio": 0.9718996574869014,
+          "r2": 0.9753196531269355
+        },
+        "records": [
+          {
+            "delta_logit": 0.7812261655926704,
+            "log_ratio": -0.4,
+            "orientation_deg": 0
+          },
+          {
+            "delta_logit": -1.6249991804361343,
+            "log_ratio": -0.4,
+            "orientation_deg": 90
+          },
+          {
+            "delta_logit": -4.624969868687913,
+            "log_ratio": -0.4,
+            "orientation_deg": 180
+          },
+          {
+            "delta_logit": -1.2811865098774433,
+            "log_ratio": -0.4,
+            "orientation_deg": 270
+          },
+          {
+            "delta_logit": 0.8437316287308931,
+            "log_ratio": -0.32,
+            "orientation_deg": 0
+          },
+          {
+            "delta_logit": -0.2812502682209015,
+            "log_ratio": -0.32,
+            "orientation_deg": 90
+          },
+          {
+            "delta_logit": -4.437486830167472,
+            "log_ratio": -0.32,
+            "orientation_deg": 180
+          },
+          {
+            "delta_logit": -1.1249718815088272,
+            "log_ratio": -0.32,
+            "orientation_deg": 270
+          },
+          {
+            "delta_logit": 1.4687188547104597,
+            "log_ratio": -0.24,
+            "orientation_deg": 0
+          },
+          {
+            "delta_logit": -1.2187201417982578,
+            "log_ratio": -0.24,
+            "orientation_deg": 90
+          },
+          {
+            "delta_logit": -4.968670305097476,
+            "log_ratio": -0.24,
+            "orientation_deg": 180
+          },
+          {
+            "delta_logit": -1.5311883129179478,
+            "log_ratio": -0.24,
+            "orientation_deg": 270
+          },
+          {
+            "delta_logit": 1.8125062603503466,
+            "log_ratio": -0.16,
+            "orientation_deg": 0
+          },
+          {
+            "delta_logit": -0.34377480298280716,
+            "log_ratio": -0.16,
+            "orientation_deg": 90
+          },
+          {
+            "delta_logit": -4.031149519374594,
+            "log_ratio": -0.16,
+            "orientation_deg": 180
+          },
+          {
+            "delta_logit": -0.9999707452952862,
+            "log_ratio": -0.16,
+            "orientation_deg": 270
+          },
+          {
+            "delta_logit": 1.5312321837991476,
+            "log_ratio": -0.08,
+            "orientation_deg": 0
+          },
+          {
+            "delta_logit": 0.5312497615814209,
+            "log_ratio": -0.08,
+            "orientation_deg": 90
+          },
+          {
+            "delta_logit": -3.625006672460586,
+            "log_ratio": -0.08,
+            "orientation_deg": 180
+          },
+          {
+            "delta_logit": -0.18748892843723297,
+            "log_ratio": -0.08,
+            "orientation_deg": 270
+          },
+          {
+            "delta_logit": 2.374992558732629,
+            "log_ratio": 0.0,
+            "orientation_deg": 0
+          },
+          {
+            "delta_logit": 1.3124698009341955,
+            "log_ratio": 0.0,
+            "orientation_deg": 90
+          },
+          {
+            "delta_logit": -3.125022024847567,
+            "log_ratio": 0.0,
+            "orientation_deg": 180
+          },
+          {
+            "delta_logit": -0.1874680295586586,
+            "log_ratio": 0.0,
+            "orientation_deg": 270
+          },
+          {
+            "delta_logit": 2.9374709627591074,
+            "log_ratio": 0.08,
+            "orientation_deg": 0
+          },
+          {
+            "delta_logit": 1.937458984553814,
+            "log_ratio": 0.08,
+            "orientation_deg": 90
+          },
+          {
+            "delta_logit": -2.656234847381711,
+            "log_ratio": 0.08,
+            "orientation_deg": 180
+          },
+          {
+            "delta_logit": 0.7499635592103004,
+            "log_ratio": 0.08,
+            "orientation_deg": 270
+          },
+          {
+            "delta_logit": 3.34374089515768,
+            "log_ratio": 0.16,
+            "orientation_deg": 0
+          },
+          {
+            "delta_logit": 2.343662197701633,
+            "log_ratio": 0.16,
+            "orientation_deg": 90
+          },
+          {
+            "delta_logit": -2.4061859035864472,
+            "log_ratio": 0.16,
+            "orientation_deg": 180
+          },
+          {
+            "delta_logit": 2.2187132723629475,
+            "log_ratio": 0.16,
+            "orientation_deg": 270
+          },
+          {
+            "delta_logit": 3.593744980636984,
+            "log_ratio": 0.24,
+            "orientation_deg": 0
+          },
+          {
+            "delta_logit": 2.8436517994850874,
+            "log_ratio": 0.24,
+            "orientation_deg": 90
+          },
+          {
+            "delta_logit": -2.1874949471093714,
+            "log_ratio": 0.24,
+            "orientation_deg": 180
+          },
+          {
+            "delta_logit": 3.2187923616729677,
+            "log_ratio": 0.24,
+            "orientation_deg": 270
+          },
+          {
+            "delta_logit": 3.8437455440871418,
+            "log_ratio": 0.32,
+            "orientation_deg": 0
+          },
+          {
+            "delta_logit": 2.312506199814379,
+            "log_ratio": 0.32,
+            "orientation_deg": 90
+          },
+          {
+            "delta_logit": -1.7812407612800598,
+            "log_ratio": 0.32,
+            "orientation_deg": 180
+          },
+          {
+            "delta_logit": 2.999989925418049,
+            "log_ratio": 0.32,
+            "orientation_deg": 270
+          },
+          {
+            "delta_logit": 4.249973607482389,
+            "log_ratio": 0.4,
+            "orientation_deg": 0
+          },
+          {
+            "delta_logit": 2.718692971393466,
+            "log_ratio": 0.4,
+            "orientation_deg": 90
+          },
+          {
+            "delta_logit": -1.7499479772523046,
+            "log_ratio": 0.4,
+            "orientation_deg": 180
+          },
+          {
+            "delta_logit": 2.0311834700405598,
+            "log_ratio": 0.4,
+            "orientation_deg": 270
+          }
+        ],
+        "strength": 40.0
+      }
+    },
+    "raster_stratified": {
+      "corridor": {
+        "0": {
+          "delta_mu": -0.03826817408558947,
+          "frac_reduction": -0.07587982762797658,
+          "mu_base": -0.5043260545241427,
+          "mu_h2": -0.5425942286097322
+        },
+        "180": {
+          "delta_mu": 0.05985484937566499,
+          "frac_reduction": -0.0883226370531959,
+          "mu_base": 0.6776841291504347,
+          "mu_h2": 0.7375389785260997
+        },
+        "270": {
+          "delta_mu": -0.0345053564438485,
+          "frac_reduction": 0.21252205218416054,
+          "mu_base": 0.16236129892980686,
+          "mu_h2": 0.12785594248595836
+        },
+        "90": {
+          "delta_mu": 0.1425199472638987,
+          "frac_reduction": -1.6456505041925589,
+          "mu_base": -0.0390931459557076,
+          "mu_h2": 0.1034268013081911
+        }
+      },
+      "ebbinghaus": {
+        "0": {
+          "delta_mu": 0.09309280066581282,
+          "frac_reduction": 0.23127505186041702,
+          "mu_base": -0.40251985640888643,
+          "mu_h2": -0.3094270557430736
+        },
+        "180": {
+          "delta_mu": -0.0289596115356886,
+          "frac_reduction": 0.05623557758467769,
+          "mu_base": 0.5149695758362607,
+          "mu_h2": 0.4860099643005721
+        },
+        "270": {
+          "delta_mu": 0.013827016623479536,
+          "frac_reduction": 0.2642025489614653,
+          "mu_base": -0.052334910006853294,
+          "mu_h2": -0.03850789338337376
+        },
+        "90": {
+          "delta_mu": 0.07734287523010556,
+          "frac_reduction": 0.251550547554612,
+          "mu_base": -0.04423512222325531,
+          "mu_h2": 0.03310775300685025
+        }
+      },
+      "muller_lyer": {
+        "0": {
+          "delta_mu": -0.033909825605452304,
+          "frac_reduction": -0.05167202883370487,
+          "mu_base": -0.6562510969829279,
+          "mu_h2": -0.6901609225883802
+        },
+        "180": {
+          "delta_mu": 0.028683239270391125,
+          "frac_reduction": -0.12397450217896998,
+          "mu_base": 0.23136402055467753,
+          "mu_h2": 0.26004725982506866
+        },
+        "270": {
+          "delta_mu": 0.05334277608331739,
+          "frac_reduction": 0.1525490006108315,
+          "mu_base": -0.34967633920723223,
+          "mu_h2": -0.29633356312391484
+        },
+        "90": {
+          "delta_mu": 0.07259125478432249,
+          "frac_reduction": 0.22886519929788726,
+          "mu_base": -0.3171790862351199,
+          "mu_h2": -0.24458783145079743
+        }
+      },
+      "ponzo": {
+        "0": {
+          "delta_mu": -0.010000142108958054,
+          "frac_reduction": -0.017885839093873656,
+          "mu_base": -0.5591094751815894,
+          "mu_h2": -0.5691096172905474
+        },
+        "180": {
+          "delta_mu": -0.13386066016116505,
+          "frac_reduction": 0.13600848963085416,
+          "mu_base": 0.9842081220406269,
+          "mu_h2": 0.8503474618794619
+        },
+        "270": {
+          "delta_mu": -0.0018460251783633669,
+          "frac_reduction": -0.041077944729938226,
+          "mu_base": -0.0449395701391544,
+          "mu_h2": -0.04678559531751777
+        },
+        "90": {
+          "delta_mu": 0.027625374038314915,
+          "frac_reduction": 0.15032041671514182,
+          "mu_base": -0.18377659297382856,
+          "mu_h2": -0.15615121893551365
+        }
+      }
+    }
+  }
+}

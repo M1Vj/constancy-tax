@@ -1,0 +1,43 @@
+{
+  "file_count": 7,
+  "files": {
+    "baseline_stage0.json": {
+      "bytes": 42074,
+      "sha256": "02719432aa615af58938f44d7b984b173bbf88c3e51b7c7b23e30e8dc4ae5714"
+    },
+    "depth_subspace_summary.json": {
+      "bytes": 9065,
+      "sha256": "7c88a7bcd348457d03b5d3e884b432ea143e2d6b1c048d299fe352b918bad4ec"
+    },
+    "depth_subspaces.npz": {
+      "bytes": 2743386,
+      "sha256": "462e2457127ba7a0ad7305a0423438db6607da574f6d86b8096feaa10c8f5c43"
+    },
+    "h1_interventions_stage0.json": {
+      "bytes": 91734,
+      "sha256": "a2f3baf447a8a529e8af930bbe2628e27e78961f7d3d2288e38bbaa82d24ae23"
+    },
+    "h2_attention_hull_stage0.json": {
+      "bytes": 67675,
+      "sha256": "86330adf013910d8c410fe62d3b17615325be4255a9bd377f953ac2e5770b691"
+    },
+    "phantom_depth.json": {
+      "bytes": 4230,
+      "sha256": "7c82c79de23d8711bcff72a9f7bad0a86541b026fa4612f8f1a49cd882a58d80"
+    },
+    "stage0_gates.json": {
+      "bytes": 476,
+      "sha256": "be66ad28a3b94215e400bd57b00f53c6076886549a52e51c8afffc72d94481c5"
+    }
+  },
+  "generated_at_utc": "2026-12-04T21:40:08.994673+00:00",
+  "metadata": {
+    "completed_at_utc": "2026-12-04T21:40:08.984309+00:00",
+    "hf_id": "mistral-community/pixtral-12b",
+    "model_key": "pixtral_12b",
+    "stage": "stage0",
+    "verified_sha": "c2756cbbb942",
+    "wall_seconds": 2204.47
+  },
+  "schema_version": "constancy-tax-manifest-v1.1"
+}
