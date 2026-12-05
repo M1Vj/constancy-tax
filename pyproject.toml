@@ -1,0 +1,48 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "constancy-tax"
+version = "1.1.0"
+description = "The Constancy Tax in Silicon: Testing Gregory's Law Against 2D Attention-Hull Leakage Across Vision-Language Architectures"
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.10"
+authors = [
+    {name = "Vj Mabansag"}
+]
+dependencies = [
+    "numpy>=1.26",
+    "scipy>=1.11",
+    "pillow>=10.0",
+    "matplotlib>=3.8",
+    "scikit-learn>=1.4",
+    "pyyaml>=6.0",
+]
+
+[project.urls]
+Repository = "https://github.com/M1Vj/constancy-tax"
+
+[project.optional-dependencies]
+gpu = [
+    "torch>=2.4",
+    "transformers>=4.57",
+    "packaging>=23.0",
+    "accelerate>=1.0",
+    "datasets>=3.0",
+    "huggingface_hub>=0.26",
+    "hf_transfer>=0.1.8",
+    "safetensors>=0.4",
+]
+dev = [
+    "pytest>=8.0",
+    "torch>=2.4",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

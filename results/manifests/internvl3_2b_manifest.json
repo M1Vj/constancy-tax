@@ -1,0 +1,43 @@
+{
+  "file_count": 7,
+  "files": {
+    "baseline_stage0.json": {
+      "bytes": 42220,
+      "sha256": "f4f8bdb861b795109e461d5ab725ef443d412916275b515481eae38bc1b3449f"
+    },
+    "depth_subspace_summary.json": {
+      "bytes": 8842,
+      "sha256": "9938ce8d482cb93e67dba598af75da7d4150b22cc571556eda208468d97b3d30"
+    },
+    "depth_subspaces.npz": {
+      "bytes": 740576,
+      "sha256": "da34e90abfcbcad78acf256cba89da1e018b0813cf58714f9d4badd5bf454957"
+    },
+    "h1_interventions_stage0.json": {
+      "bytes": 92114,
+      "sha256": "6618eec26712382ba1633d7b4bf3b89171bd71dd9e1183619b34e5b863abc669"
+    },
+    "h2_attention_hull_stage0.json": {
+      "bytes": 169793,
+      "sha256": "0dd892d2529020f26f57fa1bacd0dfe9aa2e1d84666d4c62988a1e2b6b46368d"
+    },
+    "phantom_depth.json": {
+      "bytes": 4157,
+      "sha256": "d44c3d2cafbcef3271008b4ddcc8b4e80b8edbf98cbc54781e980c6f0508d792"
+    },
+    "stage0_gates.json": {
+      "bytes": 450,
+      "sha256": "902b4d649012255556fed2fb4a5c30d51bf2b6f9d6287ec0c1454a8d8bbeebaf"
+    }
+  },
+  "generated_at_utc": "2026-12-04T22:17:47.807596+00:00",
+  "metadata": {
+    "completed_at_utc": "2026-12-04T22:17:47.803086+00:00",
+    "hf_id": "OpenGVLab/InternVL3-2B-hf",
+    "model_key": "internvl3_2b",
+    "stage": "stage0",
+    "verified_sha": "cb57a075cb75",
+    "wall_seconds": 952.71
+  },
+  "schema_version": "constancy-tax-manifest-v1.1"
+}

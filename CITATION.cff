@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use this codebase, stimulus engine, or findings in your research, please cite this work."
+title: "The Constancy Tax in Silicon: Testing Gregory's Law Against 2D Attention-Hull Leakage Across Vision-Language Architectures"
+version: "1.1.0"
+date-released: "2026-12-04"
+type: software
+license: MIT
+authors:
+  - family-names: "Mabansag"
+    given-names: "Vj"
+repository-code: "https://github.com/M1Vj/constancy-tax"
+keywords:
+  - vision-language models
+  - optical illusions
+  - Gregory's Law
+  - size constancy
+  - mechanistic interpretability
+  - Householder reflection
+  - attention masking

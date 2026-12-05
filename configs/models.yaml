@@ -1,0 +1,159 @@
+# Live-verified ungated VLM matrix (2026-12-04)
+models:
+  qwen25_vl_3b:
+    hf_id: "Qwen/Qwen2.5-VL-3B-Instruct"
+    verified_sha: "66285546d2b8"
+    family: "qwen2_5_vl"
+    llm_backbone: "qwen2"
+    image_size: 448
+    patch_size: 14
+    merge_size: 2
+    min_intervention_layer: 0
+    num_layers: 36
+    hidden_size: 2048
+    gpu_tier: "L4"
+    batch_size: 8
+    vit_fullatt_layers: [7, 15, 23, 31]
+
+  qwen25_vl_7b:
+    hf_id: "Qwen/Qwen2.5-VL-7B-Instruct"
+    verified_sha: "cc594898137f"
+    family: "qwen2_5_vl"
+    llm_backbone: "qwen2"
+    image_size: 448
+    patch_size: 14
+    merge_size: 2
+    min_intervention_layer: 0
+    num_layers: 28
+    hidden_size: 3584
+    gpu_tier: "A100"
+    batch_size: 8
+    vit_fullatt_layers: [7, 15, 23, 31]
+
+  qwen3_vl_8b:
+    hf_id: "Qwen/Qwen3-VL-8B-Instruct"
+    verified_sha: "0c351dd01ed8"
+    family: "qwen3_vl"
+    llm_backbone: "qwen3"
+    image_size: 448
+    patch_size: 16
+    merge_size: 2
+    min_intervention_layer: 3  # Strictly post-DeepStack [8,16,24] -> LLM layers {0,1,2}
+    num_layers: 36
+    hidden_size: 4096
+    gpu_tier: "A100"
+    batch_size: 6
+    requires_transformers_min: "4.57.0"
+    use_enable_thinking_kwarg: false
+
+  internvl3_8b:
+    hf_id: "OpenGVLab/InternVL3-8B-hf"
+    verified_sha: "259a3b64a146"
+    family: "internvl3"
+    llm_backbone: "qwen2"
+    image_size: 448
+    patch_size: 14
+    merge_size: 2
+    min_intervention_layer: 0
+    num_layers: 28
+    hidden_size: 3584
+    gpu_tier: "A100"
+    batch_size: 6
+    processor_kwargs:
+      crop_to_patches: false
+      max_patches: 1
+
+  llava_ov_7b:
+    hf_id: "llava-hf/llava-onevision-qwen2-7b-ov-hf"
+    verified_sha: "0d5068052768"
+    family: "llava_onevision"
+    llm_backbone: "qwen2"
+    image_size: 384
+    patch_size: 14
+    merge_size: 1
+    min_intervention_layer: 0
+    num_layers: 28
+    hidden_size: 3584
+    gpu_tier: "A100"
+    batch_size: 4
+    anyres_expected_grid: 27
+
+  pixtral_12b:
+    hf_id: "mistral-community/pixtral-12b"
+    verified_sha: "c2756cbbb942"
+    family: "pixtral"
+    llm_backbone: "mistral"
+    image_size: 448
+    patch_size: 16
+    merge_size: 1
+    row_break_stride: 29  # 28 image tokens + 1 [IMG_BREAK]/[IMG_END] = 812 tokens
+    min_intervention_layer: 0
+    num_layers: 40
+    hidden_size: 5120
+    gpu_tier: "H100"
+    batch_size: 4
+
+  qwen25_vl_32b:
+    hf_id: "Qwen/Qwen2.5-VL-32B-Instruct"
+    verified_sha: "7cfb30d71a1f"
+    family: "qwen2_5_vl"
+    llm_backbone: "qwen2"
+    image_size: 448
+    patch_size: 14
+    merge_size: 2
+    min_intervention_layer: 0
+    num_layers: 64
+    hidden_size: 5120
+    gpu_tier: "H100"
+    batch_size: 3  # Consolidated 3-4 x 40m bursts with HF_HUB_ENABLE_HF_TRANSFER=1
+    hf_transfer: true
+    vit_fullatt_layers: [7, 15, 23, 31]
+
+  # Live-verified T4-native (16 GB fp16) cross-family companions for multi-family execution
+  qwen3_vl_4b:
+    hf_id: "Qwen/Qwen3-VL-4B-Instruct"
+    verified_sha: "ebb281ec70b0"
+    family: "qwen3_vl"
+    llm_backbone: "qwen3"
+    image_size: 448
+    patch_size: 16
+    merge_size: 2
+    min_intervention_layer: 3  # Strictly post-DeepStack [5,11,17] -> LLM layers {0,1,2}
+    num_layers: 36
+    hidden_size: 2560
+    gpu_tier: "T4"
+    batch_size: 4
+    requires_transformers_min: "4.57.0"
+    use_enable_thinking_kwarg: false
+
+  internvl3_2b:
+    hf_id: "OpenGVLab/InternVL3-2B-hf"
+    verified_sha: "cb57a075cb75"
+    family: "internvl3"
+    llm_backbone: "qwen2"
+    image_size: 448
+    patch_size: 14
+    merge_size: 2
+    min_intervention_layer: 0
+    num_layers: 28
+    hidden_size: 1536
+    gpu_tier: "T4"
+    batch_size: 4
+    processor_kwargs:
+      crop_to_patches: false
+      max_patches: 1
+
+  llava_ov_0_5b:
+    hf_id: "llava-hf/llava-onevision-qwen2-0.5b-ov-hf"
+    verified_sha: "74dd0bf867a4"
+    family: "llava_onevision"
+    llm_backbone: "qwen2"
+    image_size: 384
+    patch_size: 14
+    merge_size: 1
+    min_intervention_layer: 0
+    num_layers: 24
+    hidden_size: 896
+    gpu_tier: "T4"
+    batch_size: 4
+    anyres_expected_grid: 27

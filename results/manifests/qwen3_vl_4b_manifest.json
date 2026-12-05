@@ -1,0 +1,39 @@
+{
+  "file_count": 6,
+  "files": {
+    "baseline_stage0.json": {
+      "bytes": 42095,
+      "sha256": "cc24e8798e5b9ceea04d6d3d2cc782ae94ad94359d01882f4041eae4c3df21b0"
+    },
+    "depth_subspace_summary.json": {
+      "bytes": 8938,
+      "sha256": "25b3bf4eed3d1122bec317f0966dc943511ed76835cec81c334a9ac8c6e4627b"
+    },
+    "depth_subspaces.npz": {
+      "bytes": 1243880,
+      "sha256": "1391ef5c013cc0777489cd71e7e575fd9acfbb1491da2a106922032bfbfcfb57"
+    },
+    "h1_interventions_stage0.json": {
+      "bytes": 91473,
+      "sha256": "05b5d5b2d728b377bb7e9742bdd63f08a787c9e7ee7a176efc0eb2002409b971"
+    },
+    "phantom_depth.json": {
+      "bytes": 4173,
+      "sha256": "49d3a395d825cb92467c9475927269a568d9f6505c97d98b58caf56d4158220c"
+    },
+    "stage0_gates.json": {
+      "bytes": 466,
+      "sha256": "de762998ea9774852408bcb64840a12f475aad0b28765e8ca40394225c9cb090"
+    }
+  },
+  "generated_at_utc": "2026-12-05T02:59:26.562227+00:00",
+  "metadata": {
+    "completed_at_utc": "2026-12-05T02:59:26.556338+00:00",
+    "hf_id": "Qwen/Qwen3-VL-4B-Instruct",
+    "model_key": "qwen3_vl_4b",
+    "stage": "stage0",
+    "verified_sha": "ebb281ec70b0",
+    "wall_seconds": 1877.35
+  },
+  "schema_version": "constancy-tax-manifest-v1.1"
+}
