@@ -1,0 +1,43 @@
+{
+  "file_count": 7,
+  "files": {
+    "baseline_stage0.json": {
+      "bytes": 42217,
+      "sha256": "ca53b72e7e3da4be9b52d07fc1c26b80b640a9799d3568bb5d36ac398d7b8134"
+    },
+    "depth_subspace_summary.json": {
+      "bytes": 8967,
+      "sha256": "56feb5076ba1d3684838c91a2a902b5af1d3ac6b0408accf301a63d1dbd994b2"
+    },
+    "depth_subspaces.npz": {
+      "bytes": 1953145,
+      "sha256": "8e4a12621bab3a79574f32fa931f299c1330efbc9ccb26409bcdc00d5abfd2ec"
+    },
+    "h1_interventions_stage0.json": {
+      "bytes": 91962,
+      "sha256": "7f58c3ce5b50b7451d1be4b4144a4a17322e8dd41b3efa4ca31ed537663ae817"
+    },
+    "h2_attention_hull_stage0.json": {
+      "bytes": 135602,
+      "sha256": "455b91d140dcf21e390d309f5171109185c688da1059c17973a90a3574273c25"
+    },
+    "phantom_depth.json": {
+      "bytes": 4169,
+      "sha256": "c3b6dd301bab7d4076d515cdfd1877d5755e37cce4c1994cbae5f4d81a36e82d"
+    },
+    "stage0_gates.json": {
+      "bytes": 435,
+      "sha256": "1c5ddbb904934ca0f0faff2d0a0256f1c2e7c90c78962981002d7fc3bc4f305e"
+    }
+  },
+  "generated_at_utc": "2026-12-05T04:05:39.461246+00:00",
+  "metadata": {
+    "completed_at_utc": "2026-12-05T04:05:39.452989+00:00",
+    "hf_id": "Qwen/Qwen2.5-VL-7B-Instruct",
+    "model_key": "qwen25_vl_7b",
+    "stage": "stage0",
+    "verified_sha": "cc594898137f",
+    "wall_seconds": 1851.78
+  },
+  "schema_version": "constancy-tax-manifest-v1.1"
+}

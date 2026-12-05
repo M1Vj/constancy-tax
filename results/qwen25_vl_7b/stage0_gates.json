@@ -1,0 +1,17 @@
+{
+  "G0_1_acuity_pass": true,
+  "G0_1_soft_pass": true,
+  "G0_2_illusion_pass": false,
+  "G0_2_passing_families": [],
+  "G0_3_depth_purity_pass": true,
+  "all_pass": false,
+  "metrics": {
+    "blank_beta": 6.275732426028812,
+    "blank_mu_pse": -0.005951770519418201,
+    "blank_r2": 0.9972728687235789,
+    "blind_abs_delta": 0.0,
+    "depth_val_auc": 0.8859747023809523,
+    "residual_pos_r2": 0.0,
+    "residual_size_r2": 0.0
+  }
+}
