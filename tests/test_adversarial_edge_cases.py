@@ -1,6 +1,6 @@
 """Adversarial edge-case & T4 fp16 numerical-safety test suite for CONSTANCY-TAX v1.1.
 
-Covers all 4 Reviewer C blockers plus T4 fp16 precision & safety:
+Covers multi-architecture mapping, causal intervention invariance, and T4 fp16 precision & safety:
 - Multi-resolution stimulus & mapper consistency (336/448/672 px Qwen2.5-VL; 384 px LLaVA-OV)
 - fp16 hidden-state round-trip precision of Cached-Target Affine Clamp across lambda and |L*|
 - Exact Pixtral [IMG_BREAK]/[IMG_END] exclusion across all 4 orientations and all illusion families

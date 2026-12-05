@@ -1,4 +1,4 @@
-"""Unit tests for Reviewer C P1-2: Per-Architecture Token Mappers & DA-2K Point Pooling / Fallback."""
+"""Unit tests for Per-Architecture Token Mappers & DA-2K Point Pooling / Fallback."""
 
 from __future__ import annotations
 
@@ -14,7 +14,7 @@ from constancy_tax.token_mapper import ArchitectureTokenMapper
 
 
 def test_pixtral_row_break_stride_812_tokens() -> None:
-    """Reviewer C P1-2: Pixtral-12B 448^2 must map to 28x29=812 tokens (NOT 784) with [IMG_BREAK] excluded."""
+    """Pixtral-12B 448^2 must map to 28x29=812 tokens (NOT 784) with [IMG_BREAK] excluded."""
     mapper = ArchitectureTokenMapper(family="pixtral", image_size=448)
     assert mapper.vit_grid_h == 28 and mapper.vit_grid_w == 28
     assert mapper.num_vit_tokens == 784
@@ -45,7 +45,7 @@ def test_pixtral_row_break_stride_812_tokens() -> None:
 
 
 def test_llava_onevision_anyres_and_base_layouts() -> None:
-    """Reviewer C P1-2: LLaVA-OneVision 384^2 handles both AnyRes (1485) and base-only (729) layouts."""
+    """LLaVA-OneVision 384^2 handles both AnyRes (1485) and base-only (729) layouts."""
     mapper = ArchitectureTokenMapper(family="llava_onevision", image_size=384, llava_layout="anyres_base_plus_grid")
     assert mapper.llm_grid_h == 27 and mapper.llm_grid_w == 27
     # 729 base + 27 * (27 + 1 image_newline) = 1485
@@ -97,7 +97,7 @@ def test_qwen25_qwen3_and_internvl3_mappers_and_config_guardrails() -> None:
 
 
 def test_da2k_point_pooling_and_fallback_band() -> None:
-    """Reviewer C P1-2: DA-2K 3x3 point pooling and automatic 0.05H -> 0.10H fallback band."""
+    """DA-2K 3x3 point pooling and automatic 0.05H -> 0.10H fallback band."""
     mapper = ArchitectureTokenMapper(family="qwen2_5_vl", image_size=448)
     pts_center = mapper.map_point_neighborhood(0.5, 0.5, radius_cells=1)
     assert len(pts_center) == 9  # exact 3x3 patch neighborhood

@@ -1,4 +1,4 @@
-"""Ungated external 3D/2D/Illusion dataset loaders with Reviewer C P1-2 DA-2K point-pooling & fallback band.
+"""Ungated external 3D/2D/Illusion dataset loaders with DA-2K 3x3 point-pooling & fallback band.
 
 Datasets (all live-verified ungated on 2026-12-04):
 - nyu-visionx/CV-Bench (3D/Depth [bbox], 3D/Distance, 2D)
@@ -57,7 +57,7 @@ def filter_da2k_annotations(
     """Filter DA-2K point pairs by vertical-coordinate match |y1 - y2| < band * H.
 
     Automatically widens from primary_dy_band (0.05) to fallback_dy_band (0.10) if fewer than
-    min_pairs survive, per Reviewer C P1-2.
+    min_pairs survive.
     """
     all_pairs: List[Dict[str, Any]] = []
     global_idx = 0

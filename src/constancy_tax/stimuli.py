@@ -506,9 +506,15 @@ def generate_muller_lyer(
     # Target B (contracting wings: inward-pointing arrowheads <--- > look SHORTER)
     xB_l = cx - L_B / 2.0
     xB_r = cx + L_B / 2.0
-    for vx, sign_x in [(xB_l - gap, 1.0), (xB_r + gap, -1.0)]:
+    # When detached, shift contracting arrowhead vertices outward by dx + gap so fin tips stay >= 20 px clear of Bar B
+    gap_b = max(24.0, size * (24.0 / 448.0)) if detached else 2.0
+    b_anchors = (
+        [(xB_l - gap_b - dx, 1.0), (xB_r + gap_b + dx, -1.0)]
+        if detached
+        else [(xB_l - gap_b, 1.0), (xB_r + gap_b, -1.0)]
+    )
+    for vx, sign_x in b_anchors:
         for sign_y in (-1.0, 1.0):
-            # Inward fins point back toward bar center; when detached, offset vertically/horizontally to stay disjoint
             p0 = (vx, cy_B)
             p1 = (vx + sign_x * dx, cy_B + sign_y * dy)
             draw.line([p0, p1], fill=fin_col, width=fin_w)

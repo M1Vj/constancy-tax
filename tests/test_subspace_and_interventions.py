@@ -1,4 +1,4 @@
-"""Unit tests for Reviewer C P0-1 & P1-3: Subspace QR Orthogonality, Multi-Layer Cached-Target Clamp, Causal Prefix, and H2 SDPA/ViT Masking."""
+"""Unit tests for Subspace QR Orthogonality, Multi-Layer Cached-Target Clamp, Causal Prefix, and H2 SDPA/ViT Masking."""
 
 from __future__ import annotations
 
@@ -30,7 +30,7 @@ from constancy_tax.token_mapper import ArchitectureTokenMapper
 
 
 def test_qr_nuisance_orthogonality_and_rank_bound() -> None:
-    """Reviewer C P1-3: Single-object + pairwise nuisance QR (r_nuis <= 9) + machine-precision U_perp orthogonality."""
+    """Single-object + pairwise nuisance QR (r_nuis <= 9) + machine-precision U_perp orthogonality."""
     rng = np.random.default_rng(2026)
     N, d = 240, 64
     # Ground-truth orthonormal directions for pos(2), size(1), color(3), and pure depth(2)
@@ -120,7 +120,7 @@ class _ToyResidualStack(nn.Module):
 @pytest.mark.parametrize("window_len", [1, 2, 3, 4])
 @pytest.mark.parametrize("lam", [0.0, 0.5, 1.0, 1.5, 2.0])
 def test_householder_norm_invariance_multilayer_cached_clamp(window_len: int, lam: float) -> None:
-    """Reviewer C P0-1: Assert multi-layer sequential invariance across |L*| in {1, 2, 3, 4} and all lambda in [0, 2]!
+    """Assert multi-layer sequential invariance across |L*| in {1, 2, 3, 4} and all lambda in [0, 2].
 
     Proves the Cached-Target Affine Clamp NEVER cancels at even window lengths (|L*|=2, 4) for lambda=2.0
     and NEVER collapses exponentially as (1 - lambda)^m for lambda=0.5, 1.5!
@@ -232,7 +232,7 @@ def test_causal_prefix_no_question_leakage() -> None:
 
 
 def test_sdpa_4d_attention_mask_edges_and_vit_packed_cu_seqlens() -> None:
-    """Reviewer C P1-3: Verify exact 0.0 edge masking on LLM 4D SDPA + pre-merge bidirectional packed ViT SDPA."""
+    """Verify exact 0.0 edge masking on LLM 4D SDPA + pre-merge bidirectional packed ViT SDPA."""
     stim = generate_ponzo(0.0, convergence_deg=40.0, size=448)
     mapper = ArchitectureTokenMapper(family="qwen2_5_vl", image_size=448)
     llm_parts = mapper.partition_llm_tokens(stim.mask_A, stim.mask_B, stim.mask_inducer)
@@ -291,7 +291,7 @@ def test_sdpa_4d_attention_mask_edges_and_vit_packed_cu_seqlens() -> None:
 
 
 def test_raster_orientation_stratification() -> None:
-    """Reviewer C P1-3: Verify H2 LLM-only effects are stratified cleanly across phi in {0, 90, 180, 270}."""
+    """Verify H2 LLM-only effects are stratified cleanly across phi in {0, 90, 180, 270}."""
     base_recs, h2_recs = [], []
     for ori in ORIENTATIONS_DEG:
         for lr in np.linspace(-0.4, 0.4, 11):

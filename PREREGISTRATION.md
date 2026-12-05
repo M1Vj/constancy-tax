@@ -1,7 +1,7 @@
 # Pre-Registration: CONSTANCY-TAX v1.1
 
 **Title:** *The Constancy Tax in Silicon: Testing Gregory's Law Against 2D Attention-Hull Leakage Across Vision-Language Architectures*  
-**Version:** 1.1 (Incorporating All Four Proposal Council R2 Reviewer C Structural Hardening Fixes)  
+**Version:** 1.1 (Pre-Registered Hardening Specifications Locked Prior to GPU Execution)  
 **Pre-Registration Date:** 2026-12-04 (Locked Prior to GPU Allocation)  
 **Compute Envelope:** Planned `<= 236.0 CU` / Hard Cap `330.0 CU` (Atomic `<= 40`-min resumable bursts via isolated GPU leases)
 
@@ -20,16 +20,16 @@ We test Richard Gregory's (1963) *Inappropriate Constancy-Scaling Law* against a
 
 ---
 
-## 2. Locked Methodological Specifications (v1.1 Council Fixes)
+## 2. Locked Methodological Specifications (v1.1)
 
-### 2.1 P0-1: Multi-Layer Cached-Target Affine Clamp (Eliminating Involution Cancellation)
+### 2.1 Multi-Layer Cached-Target Affine Clamp (Eliminating Involution Cancellation)
 Applying $(\mathbf{I}_d - \lambda \mathbf{U}_\perp^{(\ell)} (\mathbf{U}_\perp^{(\ell)})^\top)$ sequentially across $m = |\mathcal{L}^*|$ residual-stream layers scales the retained depth coordinate by $(1-\lambda)^m$, canceling $\lambda=2$ back to $+1$ on even-length windows and collapsing $\lambda \in \{0.5, 1.5\}$ exponentially. We replace naive cumulative reflection with the **Cached-Target Affine Clamp**:
 1. **Pass 1 (Clean Cache):** Record $\mathbf{z}_{\text{clean},i}^{(\ell)} = (\mathbf{U}_\perp^{(\ell)})^\top (\mathbf{h}_{\text{clean},i}^{(\ell)} - \boldsymbol{\mu}_0^{(\ell)})$ on edited visual tokens $i \in \mathcal{V}_{\text{edit}}$ for all $\ell \in \mathcal{L}^*$.
 2. **Pass 2 (Idempotent Multi-Layer Clamp):** At every $\ell \in \mathcal{L}^*$, replace only the current $\mathbf{U}_\perp^{(\ell)}$ component with $(1 - \lambda)\mathbf{z}_{\text{clean},i}^{(\ell)}$:
 $$\mathbf{h}_i'^{(\ell)} = \mathbf{h}_i^{(\ell)} - \mathbf{U}_\perp^{(\ell)} (\mathbf{U}_\perp^{(\ell)})^\top (\mathbf{h}_i^{(\ell)} - \boldsymbol{\mu}_0^{(\ell)}) + (1 - \lambda)\,\mathbf{U}_\perp^{(\ell)} \mathbf{z}_{\text{clean},i}^{(\ell)}, \qquad \lambda \in \{0, 0.5, 1.0, 1.5, 2.0\}.$$
 Verified by 0-CU unit tests across $|\mathcal{L}^*| \in \{1, 2, 3, 4\}$ and all $\lambda \in [0, 2]$; preserves centered norm $\|\mathbf{h}' - \boldsymbol{\mu}_0\|_2$ at $\lambda = 2$ and enforces $\ell \ge 3$ post-DeepStack on `Qwen3-VL-8B-Instruct`.
 
-### 2.2 P1-2: Exact Per-Architecture Coordinate-to-Token Mapping & 32B Consolidation
+### 2.2 Exact Per-Architecture Coordinate-to-Token Mapping & 32B Consolidation
 - `Qwen/Qwen2.5-VL-{3B,7B,32B}-Instruct`: $448^2$, `patch=14`, `merge=2` $\to$ $32\times 32=1024$ pre-merge ViT tokens ($2\times 2$ merge-block order) and $16\times 16=256$ LLM visual tokens. Stage-5 32B uses `HF_HUB_ENABLE_HF_TRANSFER=1` + `bs=2..4` consolidated into `3–4 × 40m` bursts.
 - `Qwen/Qwen3-VL-8B-Instruct`: $448^2$, `patch=16`, `merge=2` $\to$ $28\times 28=784$ ViT, $14\times 14=196$ LLM tokens; requires `transformers >= 4.57`, direct non-thinking assistant prefix (no `enable_thinking` branch), strictly $\ell \ge 3$ post-DeepStack (`[8, 16, 24]`).
 - `OpenGVLab/InternVL3-8B-hf`: $448^2$, `patch=14`, `merge=2`, configured via `GotOcr2ImageProcessorFast(crop_to_patches=False, max_patches=1)` (NOT `max_num=1`) $\to$ $1025$ ViT tokens (CLS + $32\times 32$) and $256$ LLM visual tokens.
@@ -37,18 +37,18 @@ Verified by 0-CU unit tests across $|\mathcal{L}^*| \in \{1, 2, 3, 4\}$ and all 
 - `mistral-community/pixtral-12b`: $448^2$, `patch=16`, `merge=1` $\to$ $28\times 28=784$ ViT tokens and **`28 × 29 = 812`** LLM visual tokens due to interleaved `[IMG_BREAK]`/`[IMG_END]` row-break tokens at column `28` (strictly excluded from target/inducer/background partitions).
 - `Depth-Anything/DA-2K`: $3\times 3$-patch neighborhood pooling around annotated points with primary matched-$y$ filter $|y_1 - y_2| < 0.05H$ and automatic fallback band $|y_1 - y_2| < 0.10H$ if fewer than 150 pairs survive.
 
-### 2.3 P1-3: Fixed Nuisance-Basis Rank/Symmetry & H2 Pre-Merge ViT / Raster-Stratified LLM Masking
+### 2.3 Fixed Nuisance-Basis Rank/Symmetry & H2 Pre-Merge ViT / Raster-Stratified LLM Masking
 - **Nuisance QR Basis (`r_nuis <= 9`):** Fits single-object $\bar{\mathbf{h}}_i \mapsto (x_i, y_i)$ [2] and $\log L_i$ [1], pairwise contrasts $\boldsymbol{\Delta h}_{AB} \mapsto (\Delta x, \Delta y)$ [2] and $\log(L_A/L_B)$ [1], plus pooled single+pairwise RGB [3] on blank-canvas 2D pairs, followed by reduced QR (`r_nuis <= 9`).
 - **H2 Pre-Merge Bidirectional ViT Masking + LLM Raster Stratification:** ViT layers `(b)/(c)` use explicit pre-merge bidirectional additive float masks (including packed `cu_seqlens` + `window_index` support for Qwen2.5-VL/Qwen3-VL), and LLM-only masking `(a)` is explicitly stratified by raster orientation $\phi \in \{0^\circ, 90^\circ, 180^\circ, 270^\circ\}$ alongside matched-sparsity neutral background controls ($\mathcal{T}_{A,B} \leftarrow \mathcal{B}_{\text{rand}}$).
 
 ---
 
-## 3. Late-2026 Literature Differentiation (P1-1 Fix)
+## 3. Late-2026 Literature Differentiation
 
 Beyond black-box illusion benchmarks (`arXiv:2611.27242v1`, `2506.05765v2`, `2412.18613v2`, `2603.29428v1`, `2605.08841v1`), behavioral constancy probes (`2502.10273v3`), and static 3D/position-code diagnostics (`2611.39740v2`, `2611.14060v1`, `2612.03353v1`), we explicitly differentiate CONSTANCY-TAX from three closely related mid/late-2026 studies:
 1. **`arXiv:2610.17976v1` (Zou & Marttinen, Oct 2026 — *Seeing Depth but Choosing Cues in Vision-Language Models*):** Constructs depth–cue conflicts (apparent size and vertical position), decodes depth order from visual tokens when VLM answers default to 2D cues, and performs object-level visual-token depth write-back interventions. **Differentiation:** `2610.17976v1` studies *depth judgments corrupted by 2D cues* (`2D cues -> depth answer`); CONSTANCY-TAX tests the **converse Gregory's Law mechanism** (`3D monocular depth subspace -> 2D metric PSE warps on flat illusions`) pitted causally against 2D Attention-Hull leakage and real 3D physical size constancy. Furthermore, `2610.17976v1`'s readout-vs-usage gap directly sharpens our H1 vs. H2 dissociation: even if a VLM encodes clean depth in $\mathbf{U}_\perp^{(\ell)}$, only causal intervention reveals whether that depth representation actually drives 2D length illusions!
-2. **`arXiv:2608.22916v1` (Aug 2026 — *Knowing Isn't Always Saying*):** Analyzes dissociation between internal visual representations and verbalized VLM responses. Our causal-prefix extraction + forced-choice log-odds PSE directly tests internal vs. behavioral coupling without CoT confounds.
-3. **`arXiv:2607.27747v2` (Jul 2026 — *Can LVLMs Uncover the Truth Behind Visual Illusions?*):** Evaluates LVLM illusion behavior and perceptual-vs-knowledge failures on classic illusions; CONSTANCY-TAX eliminates memorization via continuous 4-orientation parametric PSE curves and white-box causal surgery.
+2. **`arXiv:2608.22916v1` (Wang & Xu, Aug 2026 — *Knowing Isn't Always Saying: When Do Spatial Encodings Reach Answers in Vision-Language Models?*):** Analyzes dissociation between internal visual representations and verbalized VLM responses. Our causal-prefix extraction + forced-choice log-odds PSE directly tests internal vs. behavioral coupling without CoT confounds.
+3. **`arXiv:2607.27747v2` (Zhao et al., Jul 2026 — *Can LVLMs Uncover the Truth Behind Visual Illusions? An Analysis of Perceptual and Reasoning Capabilities*):** Evaluates LVLM illusion behavior and perceptual-vs-knowledge failures on classic illusions; CONSTANCY-TAX eliminates memorization via continuous 4-orientation parametric PSE curves and white-box causal surgery.
 
 ---
 

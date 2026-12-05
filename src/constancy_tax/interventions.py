@@ -1,6 +1,6 @@
-"""Causal Interventions for CONSTANCY-TAX v1.1 (Reviewer C P0-1 & P1-3 Fixes).
+"""Causal Interventions for CONSTANCY-TAX v1.1 (Multi-Layer Cached-Target Clamp & Attention-Hull Masking).
 
-1. H1 — Cached-Target Affine Clamp (Reviewer C P0-1 Fix):
+1. H1 — Cached-Target Affine Clamp:
    Eliminates the multi-layer Householder involution cancellation bug where sequential
    application of (I - lambda U U^T) across m layers scaled the depth component by (1 - lambda)^m
    (canceling lambda=2 back to +1 on even m and collapsing lambda=0.5, 1.5 exponentially!).
@@ -11,7 +11,7 @@
    Guarantees exact idempotent projection (1 - lambda) z_clean^(l) at EVERY layer l in L*
    for ALL |L*| >= 1 and ALL lambda in [0, 2], with exact centered norm preservation at lambda=2!
 
-2. H2 — 2D Attention-Hull Edge Masking (Reviewer C P1-3 Fix):
+2. H2 — 2D Attention-Hull Edge Masking:
    - Arm (a) LLM-only 4D float SDPA mask: blocks directed visual edges T_{A,B} <- I
      (and optional secondary arm t_ans <- I) while preserving strict causal text masking.
      Includes matched-sparsity background control T_{A,B} <- B_rand (Control C6) and
@@ -32,6 +32,7 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
+from .psychometrics import stratify_h2_by_raster_orientation
 from .token_mapper import TokenPartitions
 
 
@@ -94,7 +95,7 @@ def apply_cached_target_affine_clamp(
 
 
 class CachedTargetClampController:
-    """Two-pass PyTorch forward-hook controller implementing the P0-1 Cached-Target Affine Clamp.
+    """Two-pass PyTorch forward-hook controller implementing the Multi-Layer Cached-Target Affine Clamp.
 
     Usage:
         ctrl = CachedTargetClampController(decoder_layers, layer_bases, edit_token_indices)
@@ -252,11 +253,14 @@ def build_llm_4d_sdpa_mask(
         ind_count_per_target: Dict[int, int] = {}
         for i, _j in causal_inducer_edges:
             ind_count_per_target[i] = ind_count_per_target.get(i, 0) + 1
+        shortfall = 0
         for i, k_edges in ind_count_per_target.items():
             avail_bg = [j for j in bgs if j < i]
             if not avail_bg:
+                shortfall += k_edges
                 continue
             k_pick = min(k_edges, len(avail_bg))
+            shortfall += max(0, k_edges - k_pick)
             chosen = rng.choice(avail_bg, size=k_pick, replace=False)
             for j in chosen:
                 mask[0, 0, i, int(j)] = neg_inf
@@ -264,6 +268,8 @@ def build_llm_4d_sdpa_mask(
     elif mode != "none":
         raise ValueError(f"Unsupported H2 LLM mask mode: {mode!r}")
 
+    denom = max(len(causal_inducer_edges), 1)
+    edge_match_ratio = float(blocked_edges / denom) if mode == "background_control" else 1.0
     stats = {
         "mode": mode,
         "seq_len": seq_len,
@@ -271,6 +277,8 @@ def build_llm_4d_sdpa_mask(
         "num_inducers": len(inducers),
         "causal_inducer_edges_available": len(causal_inducer_edges),
         "blocked_edges": blocked_edges,
+        "edge_match_ratio": edge_match_ratio,
+        "bg_shortfall_edges": int(shortfall) if mode == "background_control" else 0,
     }
     return mask, stats
 
@@ -281,11 +289,12 @@ def build_vit_bidirectional_mask(
     seed: int = 20261204,
     dtype: torch.dtype = torch.float32,
     device: Optional[torch.device] = None,
+    strict_match: bool = False,
 ) -> Tuple[torch.Tensor, Dict[str, Any]]:
     """Build exact pre-merge bidirectional ViT attention mask M_vit in {0, -inf}^{1, 1, N, N}.
 
-    Handles Reviewer C P1-3: ViT layers are bidirectional at pre-merge patch resolution (e.g. 32x32
-    or 28x28), so both lower and upper triangles are open by default and ONLY directed edges
+    ViT layers are bidirectional at pre-merge patch resolution (e.g. 32x32 or 28x28), so both
+    lower and upper triangles are open by default and ONLY directed edges
     i in T_{A,B}^vit <- j in I^vit (or matched-sparsity B_rand^vit) are set to -inf.
     """
     N = vit_partitions.total_visual_tokens
@@ -296,31 +305,46 @@ def build_vit_bidirectional_mask(
     inducers = list(vit_partitions.inducer)
     bgs = list(vit_partitions.background)
     blocked = 0
+    expected_inducer_edges = len(targets) * len(inducers)
+    shortfall = 0
 
     if mode == "inducer":
         if targets and inducers:
             t_idx = torch.as_tensor(targets, device=device, dtype=torch.long)
             i_idx = torch.as_tensor(inducers, device=device, dtype=torch.long)
             mask[0, 0, t_idx[:, None], i_idx[None, :]] = neg_inf
-            blocked = len(targets) * len(inducers)
+            blocked = expected_inducer_edges
     elif mode == "background_control":
         rng = np.random.default_rng(seed)
         if targets and bgs and inducers:
+            if strict_match and len(bgs) < len(inducers):
+                raise ValueError(
+                    f"Matched-sparsity ViT C6 shortfall: |BG|={len(bgs)} < |I|={len(inducers)}"
+                )
             k_pick = min(len(inducers), len(bgs))
+            shortfall = len(targets) * max(0, len(inducers) - k_pick)
             chosen = rng.choice(bgs, size=k_pick, replace=False)
             t_idx = torch.as_tensor(targets, device=device, dtype=torch.long)
             b_idx = torch.as_tensor(chosen, device=device, dtype=torch.long)
             mask[0, 0, t_idx[:, None], b_idx[None, :]] = neg_inf
             blocked = len(targets) * k_pick
+        elif targets and inducers:
+            shortfall = expected_inducer_edges
     elif mode != "none":
         raise ValueError(f"Unsupported ViT mask mode: {mode!r}")
 
+    edge_match_ratio = (
+        float(blocked / max(expected_inducer_edges, 1)) if mode == "background_control" else 1.0
+    )
     return mask, {
         "mode": mode,
         "num_vit_tokens": N,
         "num_vit_targets": len(targets),
         "num_vit_inducers": len(inducers),
+        "num_vit_background": len(bgs),
         "blocked_edges": blocked,
+        "edge_match_ratio": edge_match_ratio,
+        "bg_shortfall_edges": int(shortfall),
     }
 
 
@@ -406,26 +430,13 @@ def compute_attention_hull_leakage(
     return float((mass_A - mass_B).item())
 
 
-def stratify_h2_by_raster_orientation(
-    records_base: Sequence[Dict[str, Any]],
-    records_h2: Sequence[Dict[str, Any]],
-) -> Dict[str, Dict[str, float]]:
-    """Stratify H2 LLM-only causal attention effects by raster orientation phi in {0, 90, 180, 270} (P1-3)."""
-    from .psychometrics import fit_psychometric_pse
-
-    fit_base = fit_psychometric_pse(records_base, n_bootstrap=200)
-    fit_h2 = fit_psychometric_pse(records_h2, n_bootstrap=200)
-    out: Dict[str, Dict[str, float]] = {}
-    for ori in ("0", "90", "180", "270"):
-        if ori in fit_base.per_orientation and ori in fit_h2.per_orientation:
-            mu_b = fit_base.per_orientation[ori]["mu_pse"]
-            mu_h = fit_h2.per_orientation[ori]["mu_pse"]
-            delta = mu_h - mu_b
-            frac_red = (abs(mu_b) - abs(mu_h)) / max(abs(mu_b), 1e-6) if abs(mu_b) > 1e-4 else 0.0
-            out[ori] = {
-                "mu_base": float(mu_b),
-                "mu_h2": float(mu_h),
-                "delta_mu": float(delta),
-                "frac_reduction": float(frac_red),
-            }
-    return out
+__all__ = [
+    "CachedTargetClampController",
+    "LayerDepthBasis",
+    "apply_cached_target_affine_clamp",
+    "apply_packed_cu_seqlens_vit_sdpa",
+    "build_llm_4d_sdpa_mask",
+    "build_vit_bidirectional_mask",
+    "compute_attention_hull_leakage",
+    "stratify_h2_by_raster_orientation",
+]

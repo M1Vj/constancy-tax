@@ -77,7 +77,7 @@ class VLMAdapter:
         self.processor = AutoProcessor.from_pretrained(self.hf_id, **proc_kwargs)
         self.tokenizer = getattr(self.processor, "tokenizer", self.processor)
 
-        # Reviewer C P1-2: InternVL3 uses GotOcr2ImageProcessorFast(crop_to_patches=False, max_patches=1)
+        # InternVL3 uses GotOcr2ImageProcessorFast(crop_to_patches=False, max_patches=1)
         if self.family == "internvl3":
             img_proc = getattr(self.processor, "image_processor", None)
             if img_proc is not None:
@@ -202,7 +202,7 @@ class VLMAdapter:
                     ],
                 }
             ]
-            # Reviewer C P1-2: Qwen3-VL-8B-Instruct chat_template has NO enable_thinking kwarg
+            # Qwen3-VL Instruct chat_template does not take an enable_thinking kwarg
             text = self.processor.apply_chat_template(
                 messages, tokenize=False, add_generation_prompt=True
             )
@@ -413,7 +413,9 @@ class VLMAdapter:
                         if edit_arm == "targets" and lp is not None:
                             rel_idxs = list(lp.target_A) + list(lp.target_B)
                         else:
-                            rel_idxs = list(range(ve - vs))
+                            # Exclude structural break tokens ([IMG_BREAK]/[IMG_END], image_newline)
+                            breaks = set(self.mapper.special_break_indices())
+                            rel_idxs = [i for i in range(ve - vs) if i not in breaks]
                         abs_idxs_batch.append([vs + idx for idx in rel_idxs])
 
                     ctrl = CachedTargetClampController(
@@ -541,14 +543,13 @@ class VLMAdapter:
                 vit.get_window_index = _wrapped_get_win  # type: ignore[assignment]
                 patched.append((vit, ("get_window_index", orig_get_win)))
 
-            fullatt = set(self.cfg.get("vit_fullatt_layers", []))
-            for b_idx, blk in enumerate(blocks):
+            for _b_idx, blk in enumerate(blocks):
                 attn = getattr(blk, "attn", None)
                 if attn is None:
                     continue
                 orig_fwd = attn.forward
 
-                def _make_qwen_vit_fwd(mod: nn.Module, orig_fn: Any, is_full: bool):
+                def _make_qwen_vit_fwd(mod: nn.Module, orig_fn: Any, use_window_index: bool):
                     def _fwd(hidden_states: torch.Tensor, cu_seqlens: torch.Tensor, *args: Any, **kwargs: Any):
                         counter["calls"] += 1
                         rotary_pos_emb = kwargs.get("rotary_pos_emb", args[0] if len(args) > 0 else None)
@@ -577,7 +578,10 @@ class VLMAdapter:
                         q_t = q.transpose(0, 1)  # (H, L, D)
                         k_t = k.transpose(0, 1)
                         v_t = v.transpose(0, 1)
-                        widx = None if is_full else win_holder["window_index"]
+                        # In HuggingFace Qwen2_5_VisionTransformerPretrainedModel.forward, hidden_states
+                        # are permuted into window_index order ONCE before the block loop and stay in
+                        # window_index order through ALL blocks (including fullatt_block_indexes)!
+                        widx = win_holder["window_index"] if use_window_index else None
                         out = apply_packed_cu_seqlens_vit_sdpa(
                             q_t, k_t, v_t, cu_seqlens, vit_mask, window_index=widx
                         )
@@ -586,8 +590,8 @@ class VLMAdapter:
 
                     return _fwd
 
-                is_full_layer = (self.family == "qwen3_vl") or (b_idx in fullatt)
-                attn.forward = _make_qwen_vit_fwd(attn, orig_fwd, is_full_layer)  # type: ignore[assignment]
+                use_win_idx = self.family == "qwen2_5_vl"
+                attn.forward = _make_qwen_vit_fwd(attn, orig_fwd, use_win_idx)  # type: ignore[assignment]
                 patched.append((attn, ("forward", orig_fwd)))
         else:
             # Dense bidirectional ViTs (InternVL3, SigLIP / LLaVA-OV, Pixtral)
@@ -683,7 +687,9 @@ class VLMAdapter:
                 if edit_arm == "targets" and llm_partitions is not None:
                     rel_idxs = list(llm_partitions.target_A) + list(llm_partitions.target_B)
                 else:
-                    rel_idxs = list(range(vis_end - vis_start))
+                    # Exclude structural break tokens ([IMG_BREAK]/[IMG_END], image_newline)
+                    breaks = set(self.mapper.special_break_indices())
+                    rel_idxs = [i for i in range(vis_end - vis_start) if i not in breaks]
                 abs_idxs = [vis_start + i for i in rel_idxs]
 
                 ctrl = CachedTargetClampController(

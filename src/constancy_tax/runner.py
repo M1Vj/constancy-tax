@@ -380,19 +380,21 @@ def _fit_subspace_bundle(
 
     for l_i in candidate_layers:
         hA_n, hB_n = nuis_feats[l_i]
+        # Strictly disjoint split: fit U_nuis on first half, evaluate residual nuisance R^2 on held-out second half
+        n_fit = max(16, int(len(hA_n) * 0.5))
         nuis_basis = fit_nuisance_basis(
-            hA_n, hB_n, pos_A, pos_B, logL_A, logL_B, rgb_A, rgb_B,
+            hA_n[:n_fit], hB_n[:n_fit], pos_A[:n_fit], pos_B[:n_fit],
+            logL_A[:n_fit], logL_B[:n_fit], rgb_A[:n_fit], rgb_B[:n_fit],
             ridge_alpha=10.0, max_nuisance_rank=9,
         )
         hA_3, hB_3 = feats_3d[l_i]
-        # Use held-out tail of nuisance corpus for residual nuisance R^2 audit
         nuis_val_pack = {
-            "h_A": hA_n[int(len(hA_n) * 0.6):],
-            "h_B": hB_n[int(len(hB_n) * 0.6):],
-            "pos_A": pos_A[int(len(pos_A) * 0.6):],
-            "pos_B": pos_B[int(len(pos_B) * 0.6):],
-            "logL_A": logL_A[int(len(logL_A) * 0.6):],
-            "logL_B": logL_B[int(len(logL_B) * 0.6):],
+            "h_A": hA_n[n_fit:],
+            "h_B": hB_n[n_fit:],
+            "pos_A": pos_A[n_fit:],
+            "pos_B": pos_B[n_fit:],
+            "logL_A": logL_A[n_fit:],
+            "logL_B": logL_B[n_fit:],
         }
         sub = fit_orthogonal_depth_subspace(
             hA_3, hB_3, y_arr, nuis_basis, layer=l_i,
@@ -752,7 +754,12 @@ def run_experiment(args: argparse.Namespace) -> int:
             h2_arms.append(("llm_inducer_plus_ans", {"type": "h2_llm", "mask_mode": "inducer", "block_answer_from_inducer": True}))
 
         h2_fams = [("ponzo", 40.0), ("corridor", 3.0), ("muller_lyer", 45.0), ("ebbinghaus", 2.6)]
-        constancy_suite = build_constancy_3d_suite(n_conflict=24, n_congruent=12, size=adapter.image_size)
+        # Match constancy_base sample count exactly (n=32 stage0, n=48 core) so deltas never mix denominators
+        constancy_suite = build_constancy_3d_suite(
+            n_conflict=32 if args.stage == "stage0" else 48,
+            n_congruent=16 if args.stage == "stage0" else 24,
+            size=adapter.image_size,
+        )
 
         for arm_name, interv in h2_arms:
             if arm_name in h2_res:

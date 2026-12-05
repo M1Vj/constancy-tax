@@ -1,4 +1,4 @@
-"""Prompt-decoupled, triple-nuisance-orthogonalized 3D depth subspace extraction (Reviewer C P1-3 Fix).
+"""Prompt-decoupled, triple-nuisance-orthogonalized 3D depth subspace extraction.
 
 Key mathematical guarantees:
 1. Nuisance basis U_nuis (rank r_nuis <= 9):

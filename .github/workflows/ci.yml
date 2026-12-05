@@ -1,0 +1,72 @@
+name: CI
+
+on:
+  push:
+    branches: [main, "feat/**"]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.12"]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+
+      - name: Verify base (no-torch) package install & offline analysis imports
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e .
+          python -c "
+          import sys
+          sys.path.insert(0, 'scripts')
+          import analyze_results
+          assert 'torch' not in sys.modules, 'analyze_results must not import torch'
+          assert analyze_results.verify_sha256_manifest is not None
+          print('Base CPU-only (no-torch) analyze_results import PASS')
+          "
+
+      - name: Install CPU PyTorch + dev test dependencies
+        run: |
+          pip install --index-url https://download.pytorch.org/whl/cpu torch
+          pip install -e ".[dev]"
+
+      - name: Static syntax & undefined-global check across all Python files
+        run: |
+          python -m compileall -q src scripts tests
+
+      - name: Run unit & adversarial regression test suite
+        run: |
+          pytest -q
+
+      - name: Verify all 6 SHA-256 result manifests, dry-run analysis, and privacy scan
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import sys
+          sys.path.insert(0, "src")
+          from constancy_tax.manifests import scan_repo_privacy, verify_sha256_manifest
+
+          repo = Path(".")
+          results = repo / "results"
+          manifests = sorted((results / "manifests").glob("*_manifest.json"))
+          assert len(manifests) == 6, f"Expected 6 manifests, found {len(manifests)}"
+          for mp in manifests:
+              base_dir = results if mp.name == "master_manifest.json" else results / mp.name.replace("_manifest.json", "")
+              ok, errs = verify_sha256_manifest(base_dir, mp)
+              assert ok, f"Manifest failed {mp.name}: {errs}"
+          hits = scan_repo_privacy(repo)
+          assert hits == [], f"Privacy/secret scan hits: {hits}"
+          print(f"Verified {len(manifests)}/6 SHA-256 manifests and 0 privacy hits")
+          PY
+          python scripts/analyze_results.py --results-dir results --dry-run > /dev/null

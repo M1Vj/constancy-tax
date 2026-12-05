@@ -20,6 +20,8 @@ FORBIDDEN_PATTERNS: Tuple[Tuple[str, re.Pattern[str]], ...] = (
     ("hf_token", re.compile(r"hf_[A-Za-z0-9]{20,}")),
     ("personal_email", re.compile(r"[A-Za-z0-9._%+\-]+@(?:gmail|yahoo|outlook|hotmail|icloud)\.com", re.IGNORECASE)),
     ("bearer_jwt", re.compile(r"eyJ[A-Za-z0-9_\-]{10,}\.[A-Za-z0-9_\-]{10,}\.[A-Za-z0-9_\-]{10,}")),
+    ("local_home_path", re.compile(r"(?:/Users/|/home/)[A-Za-z0-9._\-]+")),
+    ("internal_harness", re.compile(r"(?:\.codex|\.colab_homes|colab_lease)", re.IGNORECASE)),
 )
 
 
@@ -87,8 +89,32 @@ def scan_repo_privacy(repo_root: Path, skip_dirs: Sequence[str] = (".git", ".ven
             continue
         if not p.is_file():
             continue
-        # Skip binary files (images, pdfs, npz)
-        if p.suffix.lower() in {".png", ".jpg", ".jpeg", ".pdf", ".npz", ".npy", ".pyc"}:
+        # Inspect PNG text metadata chunks (tEXt / iTXt) instead of blindly skipping
+        if p.suffix.lower() == ".png":
+            try:
+                raw_png = p.read_bytes()
+                idx = 8
+                while idx + 12 <= len(raw_png):
+                    clen = int.from_bytes(raw_png[idx : idx + 4], "big")
+                    ctype = raw_png[idx + 4 : idx + 8]
+                    cdata = raw_png[idx + 8 : idx + 8 + clen]
+                    idx += 12 + clen
+                    if ctype in (b"tEXt", b"iTXt"):
+                        txt_chunk = cdata.decode("utf-8", errors="ignore")
+                        for rule_name, pat in FORBIDDEN_PATTERNS:
+                            if pat.search(txt_chunk):
+                                hits.append(
+                                    {
+                                        "file": p.relative_to(repo_root).as_posix(),
+                                        "line": 0,
+                                        "rule": f"png_chunk:{rule_name}",
+                                    }
+                                )
+            except Exception:
+                pass
+            continue
+        # Skip other binary files (images, pdfs, npz)
+        if p.suffix.lower() in {".jpg", ".jpeg", ".pdf", ".npz", ".npy", ".pyc"}:
             continue
         # Skip the pattern definition itself in manifests.py
         if p.name == "manifests.py" and p.parent.name == "constancy_tax":

@@ -2,7 +2,7 @@
 
 **The Constancy Tax in Silicon: Testing Gregory's Law Against 2D Attention-Hull Leakage Across Vision-Language Architectures**
 
-[![Tests](https://img.shields.io/badge/tests-108%20passing-brightgreen)](#verification--reproducibility)
+[![CI](https://github.com/M1Vj/constancy-tax/actions/workflows/ci.yml/badge.svg)](https://github.com/M1Vj/constancy-tax/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Pre-Registered](https://img.shields.io/badge/protocol-CONSTANCY--TAX%20v1.1-informational)](PREREGISTRATION.md)
 
@@ -16,31 +16,33 @@
 
 ## Headline Empirical Findings (5 SHA-256 Verified Models, 4 VLM Families, 2 Backbones)
 
-| Model | VLM Family (LLM Backbone) | Blank Acuity $\beta_0$ ($R^2$) | Pure 3D $\mathbf{U}_\perp$ Val AUC | BLINK Rel. Depth | 3D Size Constancy (Conflict) | 2D Retinal Capture | H1 Clamp Best Perspective $\Delta|\%|$ (C2 $z$) | K3 Acuity Retention | H2 Pre-Merge ViT / LLM Net vs. C6 |
-|---|---|---:|---:|---:|---:|---:|---|---:|---|
-| `Qwen2.5-VL-7B` | Family 1 (`Qwen2.5`) | 6.28 (0.997) | **0.886** | 71.9% | **0.0%** | 96.9% | -0.6% / -19.8% (+1.01$\sigma$) | 1.024 (PASS) | LLM Ponzo **+122.8%**; ViT Corridor **+155.9%** |
-| `Qwen3-VL-4B` | Family 1-NextGen (`Qwen3`) | 3.18 (0.990) | **0.848** | 84.4% | **0.0%** | 93.8% | Corridor **+23.7%** ($\lambda=2$: **+46.2%**) | 1.025 (PASS) | — *(wall-clock guard)* |
-| `InternVL3-2B` | Family 2 (`Qwen2.5`) | 5.29 (0.992) | **0.873** | 68.8% | **12.5%** | 59.4% | Ponzo +7.3% (+2.89$\sigma$), Corridor **+19.2%** (+2.93$\sigma$) | 1.006 (PASS) | ViT **+26.3% / +76.4% / +46.8% / +74.7%** (0 Tax) |
-| `LLaVA-OV-0.5B` | Family 3 (`Qwen2`) | 0.31 (0.922) | **0.858** | 50.0% | **53.1%** | 56.2% | Ponzo +9.3% (**+5.00$\sigma$**), Corridor +12.9% | 0.952 (PASS) | LLM Ebbinghaus **+132.6%**; ViT P/C +414%/+378% |
-| `Pixtral-12B` | Family 4 (**`Mistral-12B`**) | 7.28 (0.995) | **0.812** | 73.4% | **34.4%** | 68.8% | Ponzo **+43.9%** (**+4.95$\sigma$**, $\lambda=2$ sign flip!) | 0.998 (PASS) | LLM ML **+20.9%**, Ebbinghaus **+81.4%** |
+| Model | VLM Family (LLM Backbone) | Blank Acuity $\beta_0$ ($R^2$) | Pure 3D $\mathbf{U}_\perp$ AUC (G0-3) | BLINK Rel. Depth | 3D Size Constancy (Conflict) | 2D Retinal Capture | H1 Clamp Best Persp. $\Delta|\%|$ (C2 $t_{\text{pred}}$, $p$, $n$) | K3 Acuity | Gated H2 Net vs. C6 (K2) |
+|---|---|---:|---|---:|---:|---:|---|---:|---|
+| `InternVL3-2B` | Family 2 (`Qwen2.5`) | 5.29 (0.992) | **0.873** (PASS) | 68.8% | **12.5%** | 59.4% | Corridor **+19.2%** (+2.53, $p=0.063, n=3$) | 1.006 (PASS) | ViT **+26.3% / +76.4%† / +46.8% / +74.7%** (`SURVIVES`) |
+| `LLaVA-OV-0.5B` | Family 3 (`Qwen2`) | 0.31 (0.922) | **0.858** (PASS) | 50.0% | **53.1%** | 56.2% | Ponzo +9.3% (+4.33, $p=0.025, n=3$), Corr. +12.9% | 0.952 (PASS) | LLM Corr. +0.4%; Both ML +5.0% (`KILL_H2`) |
+| `Pixtral-12B` | Family 4 (**`Mistral-12B`**) | 7.28 (0.995) | **0.812** (FAIL*) | 73.4% | **34.4%** | 68.8% | Ponzo +43.9% (+4.29, $p=0.025, n=3$, null base) | 0.998 (PASS) | LLM ML **+20.9%** (`KILL_H2`) |
+| `Qwen2.5-VL-7B` | Family 1 (`Qwen2.5`) | 6.28 (0.997) | **0.886** (PASS) | 71.9% | **0.0%** | 96.9% | -0.6% / -19.8% (+0.87, $p=0.238, n=3$) | 1.024 (PASS) | LLM Ponzo **+122.8%**; ViT *quarantined* (`KILL_H2`) |
+| `Qwen3-VL-4B` | Family 1-NextGen (`Qwen3`) | 3.18 (0.990) | **0.848** (FAIL*) | 84.4% | **0.0%** | 93.8% | Corridor +23.7% ($\lambda=2$: +46.3%*, $n=1$ C2) | 1.025 (PASS) | — *(wall-clock guard)* |
+
+> *Caveats:* `FAIL*` on G0-3 denotes residual 2D size $R^2 > 0.05$ (`Pixtral-12B`: `0.0502` peak / `0.096` max window; `Qwen3-VL-4B`: `0.0779` peak / `0.295` max window, confounding its H1 Corridor reduction). `†` Corridor C6 background control achieves `56.6%–72.6%` BG/inducer edge sparsity due to viewport geometry (vs. `100%` on Ponzo/Müller-Lyer/Ebbinghaus ViT). `Qwen2.5-VL-7B` Stage-0 ViT H2 arms are quarantined due to a pre-fix `window_index` omission on global attention layers `[7,15,23,31]` (fixed & regression-tested in `src/constancy_tax/vlm_adapter.py`).
 
 ### Four Core Discoveries
-1. **Universal Depth-Representation vs. Readout-Usage Gap (Extending `arXiv:2610.17976v1`):** All 5/5 models linearly encode clean monocular 3D depth in causal visual-prefix tokens (`0.812–0.886 AUC`, residual 2D pos $R^2 \le 0.0096$, unembedding cosine $\le 0.078$) and score `68.8%–84.4%` zero-shot on `BLINK Relative_Depth`, **yet 4/5 models exhibit near-total 2D retinal capture (`0.0%–34.4%` 3D accuracy vs. `87.5%–100.0%` congruent) on exact-pinhole 3D size-constancy conflict scenes**. Strong Gregory's Law fails K5 (`0/4` families) because the baseline 3D constancy premise itself is absent in 4/5 VLMs.
-2. **Real, Null-Exceeding Partial Depth Coupling:** Our two-pass idempotent **Cached-Target Affine Clamp** (fixing algebraic $(1-\lambda)^m$ multi-layer Householder cancellation) yields statistically specific ($+2.89\sigma\text{--}+5.00\sigma$ above C2 random orthogonal nulls), acuity-preserving (`K3 = 0.952–1.025`, 5/5 PASS) reductions on human-like perspective illusions (`Pixtral-12B` Ponzo `+43.9%` & $\lambda=2$ sign flip; `InternVL3-2B` Corridor `+19.2%`; `Qwen3-VL-4B` Corridor `+23.7%` $\to$ `+46.2%` at $\lambda=2$; `LLaVA-OV-0.5B` Ponzo/Corridor `+9.3%/+12.9%`) while sparing non-depth Ebbinghaus.
-3. **2D Local-Feature & Pre-Merge ViT Attention-Hull Dominance:** Detaching Müller-Lyer arrowheads by a single patch (`20 px`) destroys or sign-flips the illusion in 3/5 models (`Pixtral-12B` `-69%`, `InternVL3-2B` and `Qwen2.5-VL-7B` full sign flip). Pre-merge bidirectional ViT Attention-Hull masking on `InternVL3-2B` collapses all 4 illusions over matched-sparsity background controls C6 (**`+26.3%` Ponzo, `+76.4%` Corridor, `+46.8%` Müller-Lyer, `+74.7%` Ebbinghaus**) with **zero Constancy Tax** (`+4.2 pp` 3D constancy).
-4. **4/4 Universal Causal Raster-Order Asymmetry:** Across 4/4 models with LLM-only H2 masking, Ponzo reduction at $\phi = 0^\circ$ is consistently negative (`-1.8%` to `-20.0%`) due to causal top-to-bottom decoding, flipping positive at $\phi = 180^\circ$ in 3/4 models (`+13.6%` to `+33.6%`)—proving why pre-merge bidirectional ViT masking is indispensable.
+1. **Universal Depth-Representation vs. Readout-Usage Gap (Extending `arXiv:2610.17976v1`):** All 5/5 models linearly encode monocular 3D depth in causal visual-prefix tokens (`0.812–0.886 AUC`, peak residual 2D pos $R^2 \le 0.0096$, unembedding cosine $\le 0.078$; `3/5` pass strict G0-3 size-purity $\le 0.05$) and score `68.8%–84.4%` zero-shot on `BLINK Relative_Depth`, **yet 4/5 models exhibit near-total 2D retinal capture (`0.0%–34.4%` 3D accuracy vs. `87.5%–100.0%` congruent) on exact-pinhole 3D size-constancy conflict scenes**. Strong Gregory's Law fails K5 (`0/4` families) because the baseline 3D constancy premise itself is absent in 4/5 VLMs.
+2. **Modest, Architecture-Dependent H1 Depth Coupling:** Our two-pass idempotent **Cached-Target Affine Clamp** (eliminating algebraic $(1-\lambda)^m$ multi-layer Householder cancellation) preserves blank acuity (`K3 = 0.952–1.025`, 5/5 PASS) and yields modest reductions on classic negative-sign perspective illusions (`InternVL3-2B` Corridor `+19.2%`, predictive-$t$ $t_{\text{pred}}=+2.53, p=0.063, n=3$; `LLaVA-OV-0.5B` Ponzo `+9.3%`, $t_{\text{pred}}=+4.33, p=0.025, n=3$; `Pixtral-12B` Ponzo `+43.9%`, $t_{\text{pred}}=+4.29, p=0.025, n=3$, though on a null `-0.022 [-0.058, +0.014]` baseline; `Qwen3-VL-4B` Corridor `+23.7% -> +46.3%`, confounded by `0.20–0.30` window size-$R^2$ leakage).
+3. **Architecture-Specific Pre-Merge ViT Attention-Hull & Touching-Feature Sensitivity (`K2` Kills Universal H2 in `3/4` Families):** Separating Müller-Lyer arrowheads from Target A endpoints by `20 px` (`6.4 px` on Target B in Stage-0; fixed to `>= 20 px` on both bars in `stimuli.py`) collapses or reverses bias in 3/5 models (`Pixtral-12B` `-69.2%`, `InternVL3-2B` `-0.068 -> +0.069`, `Qwen2.5-VL-7B` `-0.077 -> +0.236`). Under strict H2 gating (excluding null baselines, collapsed fits, and worsening inducers), **`InternVL3-2B` is the sole model passing K2** (ViT net reductions over C6: **Ponzo `+26.3%`, Corridor `+76.4%†`, Müller-Lyer `+46.8%`, Ebbinghaus `+74.7%`**, matched-$n=24$ 3D constancy `-4.2 pp` vs. ViT C6), while `LLaVA-OV-0.5B`, `Pixtral-12B`, and `Qwen2.5-VL-7B` fail K2 (`K2_cross_family_kills_H2 = True`).
+4. **Causal Raster-Order Asymmetry in Decoder-Only Masking:** Under LLM-only H2 masking, Ponzo net-over-C6 reduction is negative at $\phi = 0^\circ$ and flips strongly positive at $\phi = 180^\circ$ on 2/4 models (`Pixtral-12B`: `-2.6% -> +20.7%`; `Qwen2.5-VL-7B`: `-57.3% -> +60.4%`), whereas `LLaVA-OV-0.5B` saturates the `-1.5` optimizer bound at $0^\circ$ and `InternVL3-2B` is positive net of C6 at $0^\circ$ (`+11.1%`)—empirically motivating pre-merge bidirectional ViT masking.
 
 ---
 
-## Publication Figures
+## Publication Figures (300-DPI, Colorblind-Safe Okabe-Ito)
 
 | Figure | Description |
 |---|---|
-| ![Figure 1](paper/figures/fig1_stimuli_and_psychometrics.png) | **Fig. 1:** Deterministic 6-family stimulus suite + 4-orientation counterbalanced psychometric PSE curves (`internvl3_2b`). |
-| ![Figure 2](paper/figures/fig2_depth_subspace_and_phantom.png) | **Fig. 2:** Layer-wise pure 3D depth subspace $\mathbf{U}_\perp^{(\ell)}$ ROC-AUC vs. residual 2D $R^2$ across all 5 models + frozen phantom depth differential on flat 2D illusions. |
-| ![Figure 3](paper/figures/fig3_h1_constancy_tax_pareto.png) | **Fig. 3:** H1 Cached-Target Affine Clamp trajectory ($\lambda \in \{0, 1, 2\}$), 3D vs. 2D conflict accuracy, and K3 blank-canvas metric acuity retention. |
-| ![Figure 4](paper/figures/fig4_h1_vs_h2_double_dissociation.png) | **Fig. 4:** H1 vs. H2 double-dissociation shootout + causal raster-orientation stratification ($\phi \in \{0^\circ, 90^\circ, 180^\circ, 270^\circ\}$). |
-| ![Figure 5](paper/figures/fig5_cross_family_and_scaling.png) | **Fig. 5:** Cross-architecture illusion profiles and the Universal 3D Depth vs. Constancy Readout-Usage Gap across all 4 VLM families. |
+| ![Figure 1](paper/figures/fig1_stimuli_and_psychometrics.png) | **Fig. 1:** Native 448px 6-family stimulus suite + 4-orientation counterbalanced psychometric curves and bound-censored orientation stability (`InternVL3-2B`). |
+| ![Figure 2](paper/figures/fig2_depth_subspace_and_phantom.png) | **Fig. 2:** Stacked layer-wise pure 3D depth AUC vs. residual 2D position $R^2$ against true relative depth $\ell / (L_{\text{tot}} - 1)$ across all 5 models + frozen phantom depth differential ($\pm 1$ SE). |
+| ![Figure 3](paper/figures/fig3_h1_constancy_tax_pareto.png) | **Fig. 3:** H1 Cached-Target Affine Clamp trajectories (Ponzo, Corridor, Müller-Lyer, Ebbinghaus + C2 random-null markers), 3D vs. 2D conflict accuracy ($\pm 1$ SE, $n=32$), and K3 blank acuity retention (`InternVL3-2B`). |
+| ![Figure 4](paper/figures/fig4_h1_vs_h2_double_dissociation.png) | **Fig. 4:** H1 vs. H2 double-dissociation shootout including both LLM C6 and ViT C6 background controls + Ponzo raster-orientation stratification (`InternVL3-2B`). |
+| ![Figure 5](paper/figures/fig5_cross_family_and_scaling.png) | **Fig. 5:** Cross-architecture baseline illusion profiles and the Universal Depth Encoding vs. 3D Size-Constancy Readout Gap across all 4 VLM families. |
 
 ---
 
@@ -48,35 +50,35 @@
 
 ```text
 constancy-tax/
+├── .github/workflows/ci.yml      # GitHub Actions CI (Python 3.10 & 3.12: no-torch check, pytest, manifests, privacy)
 ├── PREREGISTRATION.md            # Locked hypotheses, 7 controls (C1–C7), & kill criteria (K1–K5)
 ├── CITATION.cff                  # Citation metadata
-├── pyproject.toml                # Package & dev dependencies
+├── pyproject.toml                # Package, GPU, & dev dependencies
 ├── configs/
 │   ├── models.yaml               # Ungated VLM matrix & exact processor/mapper specs
-│   └── experiment.yaml           # Psychometric, subspace, H1, H2, & Stage-0 parameters
+│   └── experiment.yaml           # Declarative Stage-0 & Core experiment specification
 ├── src/constancy_tax/
 │   ├── stimuli.py                # Deterministic 6-family 4-orientation stimulus & 3D pinhole engine
 │   ├── token_mapper.py           # Exact per-architecture token mappers (Qwen/InternVL3/LLaVA-OV/Pixtral)
-│   ├── psychometrics.py          # 4-way counterbalanced margin, NLS PSE fit, cluster bootstrap, Stage-0 gates
+│   ├── psychometrics.py          # 4-way counterbalanced margin, NLS PSE fit, stratified bootstrap, raster stratification
 │   ├── subspace.py               # Rank-exact triple-nuisance QR (r<=9) + INLP 3D depth U_perp + C2 nulls
-│   ├── interventions.py          # Cached-Target Affine Clamp (P0-1) + 4D LLM & packed/dense ViT SDPA masks
+│   ├── interventions.py          # Multi-layer Cached-Target Affine Clamp + 4D LLM & packed/dense ViT SDPA masks
 │   ├── datasets_ext.py           # Ungated DA-2K, CV-Bench-3D, BLINK, & HallusionBench loaders
 │   ├── vlm_adapter.py            # Unified white-box VLM adapter with eager calibration & native SDPA hooks
 │   ├── runner.py                 # Resumable wall-clock-guarded burst runner & manifest emitter
-│   └── manifests.py              # SHA-256 artifact manifests & privacy/secret hygiene scanner
+│   └── manifests.py              # SHA-256 artifact manifests & privacy/secret hygiene scanner (incl. PNG metadata)
 ├── scripts/
-│   ├── analyze_results.py        # SHA-256 verification, K1–K5 verdicts, JSON summary & Markdown tables
-│   ├── generate_paper_figures.py # Publication figure generator (paper/figures/fig1..fig5.png)
-│   └── launch_colab_burst.py     # Generic remote GPU burst launcher (external lease broker path via CLI)
+│   ├── analyze_results.py        # Torch-free SHA-256 verification, unbiased CIs, K1–K5 verdicts, JSON & Markdown tables
+│   └── generate_paper_figures.py # 300-DPI Okabe-Ito publication figure generator (paper/figures/fig1..fig5.png)
 ├── results/
-│   ├── <model_key>/              # Verified JSON/NPZ outputs for all 5 models
-│   ├── manifests/                # Per-model + master SHA-256 manifests
+│   ├── <model_key>/              # Immutable SHA-256 signed JSON/NPZ outputs for all 5 models
+│   ├── manifests/                # 5 per-model + 1 master SHA-256 manifest (41/41 files verified)
 │   ├── analysis_summary.json     # Machine-readable 5-model analysis summary
 │   └── analysis_tables.md        # Publication Markdown tables (Tables 1–5)
 ├── paper/
 │   ├── constancy_tax.md          # Complete publication-grade manuscript
 │   └── figures/                  # Rendered 300-DPI PNG figures (fig1..fig5)
-└── tests/                        # 108 CPU unit & adversarial edge-case tests
+└── tests/                        # CPU unit, adversarial edge-case, analysis, figure & static-hygiene tests
 ```
 
 ---
@@ -90,7 +92,7 @@ python3 -m venv .venv
 .venv/bin/pytest -v
 ```
 
-### 2. Re-Run SHA-256 Verification, Analysis Tables, & Figures
+### 2. Re-Run SHA-256 Verification, Analysis Tables, & 300-DPI Figures (No PyTorch Required)
 ```bash
 .venv/bin/python scripts/analyze_results.py \
   --results-dir results \
@@ -103,7 +105,7 @@ python3 -m venv .venv
   --anchor-model internvl3_2b
 ```
 
-### 3. Re-Run a Remote GPU Model Burst (Resumable)
+### 3. Re-Run a Single-Model GPU Evaluation (Resumable)
 ```bash
 python3 -m constancy_tax.runner \
   --model-key internvl3_2b \

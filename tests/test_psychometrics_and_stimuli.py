@@ -82,21 +82,19 @@ def test_four_orientation_zero_y_depth_correlation_and_disjoint_masks(family: st
 
 
 def test_muller_lyer_detached_vs_touching_separation() -> None:
-    """1-patch-detached Muller-Lyer must maintain >= 14 px separation between bar and fins."""
-    det = generate_muller_lyer(0.0, fin_angle_deg=45.0, detached=True, orientation_deg=0, size=448)
-    det.verify_disjoint()
-    # Compute minimum Euclidean distance between mask_A and mask_inducer pixels
-    yA, xA = np.where(det.mask_A)
-    yI, xI = np.where(det.mask_inducer)
-    # Check nearest inducer pixel to bar A endpoints
-    min_xA, max_xA = xA.min(), xA.max()
-    cy_A = yA.mean()
-    # Filter inducer pixels near cy_A
-    near_y = np.abs(yI - cy_A) < 4
-    assert near_y.any()
-    dist_left = np.min(np.abs(xI[near_y & (xI < min_xA)] - min_xA))
-    dist_right = np.min(np.abs(xI[near_y & (xI > max_xA)] - max_xA))
-    assert dist_left >= 14 and dist_right >= 14
+    """1-patch-detached Muller-Lyer must maintain >= 14 px separation on BOTH Target A AND Target B."""
+    for size in (384, 448):
+        det = generate_muller_lyer(0.0, fin_angle_deg=45.0, detached=True, orientation_deg=0, size=size)
+        det.verify_disjoint()
+        yI, xI = np.where(det.mask_inducer)
+        pts_I = np.stack([yI, xI], axis=1).astype(np.float64)
+        for mask_t, name in ((det.mask_A, "mask_A"), (det.mask_B, "mask_B")):
+            yT, xT = np.where(mask_t)
+            pts_T = np.stack([yT, xT], axis=1).astype(np.float64)
+            # Exact minimum Euclidean distance from every target pixel to nearest inducer pixel
+            dists = np.sqrt(((pts_T[:, None, :] - pts_I[None, :, :]) ** 2).sum(axis=-1))
+            min_d = float(dists.min())
+            assert min_d >= 16.0, f"Detached ML {name} at size={size} too close to inducer: {min_d:.2f} px"
 
 
 def test_constancy_3d_conflict_and_congruent_pinhole_geometry() -> None:

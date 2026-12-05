@@ -46,7 +46,8 @@ class PsychometricFit:
     beta_ci95: Tuple[float, float]
     n_points: int
     n_orientations: int
-    per_orientation: Dict[str, Dict[str, float]]
+    per_orientation: Dict[str, Dict[str, Any]]
+    mu_censored_at_bound: bool = False
 
     def to_dict(self) -> Dict[str, Any]:
         return asdict(self)
@@ -105,7 +106,7 @@ def fit_psychometric_pse(
         dm = float(rec["delta_logit"])
         by_ori.setdefault(ori, {}).setdefault(lr, []).append(dm)
 
-    per_ori_summary: Dict[str, Dict[str, float]] = {}
+    per_ori_summary: Dict[str, Dict[str, Any]] = {}
     all_lrs_set = sorted({lr for d in by_ori.values() for lr in d})
     ori_list = sorted(by_ori.keys())
 
@@ -119,6 +120,7 @@ def fit_psychometric_pse(
             "pse_ratio": float(math.exp(mu_o)),
             "beta": beta_o,
             "r2": r2_o,
+            "censored_at_bound": bool(abs(mu_o) >= 1.499),
         }
 
     # Pooled curve: average delta_logit equally across orientations at each log_ratio
@@ -131,23 +133,56 @@ def fit_psychometric_pse(
         dtype=np.float64,
     )
     mu_hat, beta_hat, r2_hat = _fit_single_curve(pooled_lrs, pooled_dms)
+    mu_censored = bool(abs(mu_hat) >= 1.499)
 
-    # Cluster bootstrap over (orientation, log_ratio) observations
-    obs_pairs = [
-        (lr, float(np.mean(by_ori[ori][lr])))
-        for ori in ori_list
-        for lr in sorted(by_ori[ori].keys())
-    ]
-    obs_lr = np.array([p[0] for p in obs_pairs], dtype=np.float64)
-    obs_dm = np.array([p[1] for p in obs_pairs], dtype=np.float64)
-    n_obs = len(obs_pairs)
+    # Stratified cluster bootstrap matched to the orientation-averaged point estimator:
+    # De-offset each orientation's constant mean shift a_o (which cancels identically across the
+    # balanced 4-orientation average: sum_o a_o == 0), then resample both log_ratio clusters and
+    # within-ratio centered orientation residuals before applying sigmoid. This preserves exact
+    # estimator centering (0 sigmoid attenuation bias under large orientation offsets) while
+    # faithfully propagating both between-ratio and within-ratio observation variance.
+    ori_means_at_lr: Dict[int, Dict[float, float]] = {
+        ori: {lr: float(np.mean(vals)) for lr, vals in by_ori[ori].items()} for ori in ori_list
+    }
+    pooled_by_lr: Dict[float, float] = {lr: float(dm) for lr, dm in zip(all_lrs_set, pooled_dms)}
+    ori_offset: Dict[int, float] = {}
+    for ori in ori_list:
+        diffs = [ori_means_at_lr[ori][lr] - pooled_by_lr[lr] for lr in all_lrs_set if lr in ori_means_at_lr[ori]]
+        ori_offset[ori] = float(np.mean(diffs)) if diffs else 0.0
+
+    deoffset_cells: List[np.ndarray] = []
+    for lr in all_lrs_set:
+        vals_lr: List[float] = []
+        for ori in ori_list:
+            if lr in by_ori[ori]:
+                off = ori_offset[ori]
+                vals_lr.extend(float(v) - off for v in by_ori[ori][lr])
+        deoffset_cells.append(np.asarray(vals_lr, dtype=np.float64))
+    n_lrs = len(pooled_lrs)
 
     rng = np.random.default_rng(seed)
     boot_mu = np.empty(n_bootstrap, dtype=np.float64)
     boot_beta = np.empty(n_bootstrap, dtype=np.float64)
     for b in range(n_bootstrap):
-        idx = rng.integers(0, n_obs, size=n_obs)
-        m_b, bt_b, _ = _fit_single_curve(obs_lr[idx], obs_dm[idx])
+        if n_lrs >= 2:
+            for _attempt in range(16):
+                idx = rng.integers(0, n_lrs, size=n_lrs)
+                if np.std(pooled_lrs[idx]) > 1e-8:
+                    break
+            else:
+                idx = np.arange(n_lrs)
+        else:
+            idx = np.arange(n_lrs)
+        dm_b = np.array(
+            [
+                float(np.mean(cell[rng.integers(0, cell.size, size=cell.size)]))
+                if cell.size > 1
+                else float(cell[0])
+                for cell in (deoffset_cells[int(j)] for j in idx)
+            ],
+            dtype=np.float64,
+        )
+        m_b, bt_b, _ = _fit_single_curve(pooled_lrs[idx], dm_b)
         boot_mu[b] = m_b
         boot_beta[b] = bt_b
 
@@ -164,6 +199,7 @@ def fit_psychometric_pse(
         n_points=int(len(pooled_lrs)),
         n_orientations=int(len(ori_list)),
         per_orientation=per_ori_summary,
+        mu_censored_at_bound=mu_censored,
     )
 
 
@@ -173,9 +209,14 @@ def constancy_tax_ratio(
     acc_3d_base: float,
     acc_3d_ablated: float,
 ) -> Dict[str, Optional[float]]:
-    """Compute Constancy Tax Conservation Ratio T_const at lambda=1."""
+    """Compute signed Constancy Tax Conservation Ratio T_const at lambda=1.
+
+    Uses signed fractional illusion reduction (|mu_base| - |mu_ablated|) / |mu_base|
+    so illusion worsening (|mu_ablated| > |mu_base|) yields a negative numerator rather
+    than a spurious positive drop.
+    """
     frac_illusion_drop = (
-        abs(mu_base - mu_ablated) / max(abs(mu_base), 1e-6)
+        (abs(mu_base) - abs(mu_ablated)) / max(abs(mu_base), 1e-6)
         if abs(mu_base) >= 1e-4
         else None
     )
@@ -195,6 +236,31 @@ def constancy_tax_ratio(
         "frac_constancy_drop": frac_constancy_drop,
         "t_const": t_const,
     }
+
+
+def stratify_h2_by_raster_orientation(
+    records_base: Sequence[Dict[str, Any]],
+    records_h2: Sequence[Dict[str, Any]],
+) -> Dict[str, Dict[str, Any]]:
+    """Stratify H2 attention-masking effects by raster orientation phi in {0, 90, 180, 270}."""
+    fit_base = fit_psychometric_pse(records_base, n_bootstrap=200)
+    fit_h2 = fit_psychometric_pse(records_h2, n_bootstrap=200)
+    out: Dict[str, Dict[str, Any]] = {}
+    for ori in ("0", "90", "180", "270"):
+        if ori in fit_base.per_orientation and ori in fit_h2.per_orientation:
+            mu_b = float(fit_base.per_orientation[ori]["mu_pse"])
+            mu_h = float(fit_h2.per_orientation[ori]["mu_pse"])
+            delta = mu_h - mu_b
+            frac_red = (abs(mu_b) - abs(mu_h)) / max(abs(mu_b), 1e-6) if abs(mu_b) > 1e-4 else 0.0
+            out[ori] = {
+                "mu_base": mu_b,
+                "mu_h2": mu_h,
+                "delta_mu": float(delta),
+                "frac_reduction": float(frac_red),
+                "base_censored": bool(fit_base.per_orientation[ori].get("censored_at_bound", False)),
+                "h2_censored": bool(fit_h2.per_orientation[ori].get("censored_at_bound", False)),
+            }
+    return out
 
 
 def evaluate_stage0_gates(

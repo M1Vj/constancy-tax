@@ -1,4 +1,4 @@
-"""Per-architecture exact coordinate-to-token index mapper (Reviewer C P1-2 Fix).
+"""Per-architecture exact coordinate-to-token index mapper.
 
 Maps 2D pixel masks, bounding boxes, and point coordinates to exact visual token indices
 for BOTH:
