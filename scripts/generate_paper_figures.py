@@ -112,7 +112,7 @@ def make_fig1_stimuli_and_psychometrics(
     ax_p.set_xlabel(r"Physical Log Length Ratio $\log(L_A / L_B)$")
     ax_p.set_ylabel(r"Counterbalanced $P(A > B)$")
     ax_p.set_title(f"4-Orientation Counterbalanced Psychometric PSE Curves ({anchor_key})")
-    ax_p.legend(fontsize=8, frameon=False, loc="lower right")
+    ax_p.legend(fontsize=8, frameon=True, framealpha=0.88, facecolor="white", edgecolor="#DDDDDD", loc="upper left")
 
     # Right bottom panel: per-orientation PSE stability across 0, 90, 180, 270 deg
     ax_o = fig.add_subplot(gs[1, 4:6])
@@ -346,6 +346,11 @@ def make_fig5_cross_family_summary(
     ax2.bar(x - 0.25, aucs, width=0.25, color="#2CA02C", label="3D Depth $U_\\perp$ Val AUC")
     ax2.bar(x, c3d, width=0.25, color="#1F77B4", label="3D Constancy Base Acc")
     ax2.bar(x + 0.25, c3d_ab, width=0.25, color="#D62728", label="3D Constancy ($\\lambda=1$)")
+    for xi, v0, v1 in zip(x, c3d, c3d_ab):
+        if v0 < 0.01:
+            ax2.text(xi, 0.02, "0%", ha="center", va="bottom", fontsize=6.5, color="#1F77B4", fontweight="bold")
+        if v1 < 0.01:
+            ax2.text(xi + 0.25, 0.02, "0%", ha="center", va="bottom", fontsize=6.5, color="#D62728", fontweight="bold")
     ax2.axhline(0.5, color="#888888", ls=":", lw=0.9)
     ax2.set_xticks(x)
     ax2.set_xticklabels(models, rotation=22, ha="right", fontsize=8)

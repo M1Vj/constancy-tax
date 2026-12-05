@@ -1,0 +1,183 @@
+{
+  "file_count": 41,
+  "files": {
+    "analysis_summary.json": {
+      "bytes": 220362,
+      "sha256": "f5df329f4e35e89f153bb4face7b3598ca478ac45b0097a7781fb0d6e6a07e09"
+    },
+    "analysis_tables.md": {
+      "bytes": 5776,
+      "sha256": "0742a240cb170f75084a89e01f2ef4f0a4296c1626b0448900b7b05e384b383f"
+    },
+    "internvl3_2b/baseline_stage0.json": {
+      "bytes": 42220,
+      "sha256": "f4f8bdb861b795109e461d5ab725ef443d412916275b515481eae38bc1b3449f"
+    },
+    "internvl3_2b/depth_subspace_summary.json": {
+      "bytes": 8842,
+      "sha256": "9938ce8d482cb93e67dba598af75da7d4150b22cc571556eda208468d97b3d30"
+    },
+    "internvl3_2b/depth_subspaces.npz": {
+      "bytes": 740576,
+      "sha256": "da34e90abfcbcad78acf256cba89da1e018b0813cf58714f9d4badd5bf454957"
+    },
+    "internvl3_2b/h1_interventions_stage0.json": {
+      "bytes": 92114,
+      "sha256": "6618eec26712382ba1633d7b4bf3b89171bd71dd9e1183619b34e5b863abc669"
+    },
+    "internvl3_2b/h2_attention_hull_stage0.json": {
+      "bytes": 169793,
+      "sha256": "0dd892d2529020f26f57fa1bacd0dfe9aa2e1d84666d4c62988a1e2b6b46368d"
+    },
+    "internvl3_2b/phantom_depth.json": {
+      "bytes": 4157,
+      "sha256": "d44c3d2cafbcef3271008b4ddcc8b4e80b8edbf98cbc54781e980c6f0508d792"
+    },
+    "internvl3_2b/stage0_gates.json": {
+      "bytes": 450,
+      "sha256": "902b4d649012255556fed2fb4a5c30d51bf2b6f9d6287ec0c1454a8d8bbeebaf"
+    },
+    "llava_ov_0_5b/baseline_stage0.json": {
+      "bytes": 42451,
+      "sha256": "b3286b2d5ac5bf16503a16ea622a5b8cb11cdd7c017d08c1556048b61e39643d"
+    },
+    "llava_ov_0_5b/depth_subspace_summary.json": {
+      "bytes": 8994,
+      "sha256": "cdf770790a62e80722964e3fad2d7d367606a3662643402c8fca56ef84ea0223"
+    },
+    "llava_ov_0_5b/depth_subspaces.npz": {
+      "bytes": 462059,
+      "sha256": "4db6c9a7b2a208a2a8d97003f5d701b9dc85eae42ccf63626512e8bcf3f59781"
+    },
+    "llava_ov_0_5b/h1_interventions_stage0.json": {
+      "bytes": 92461,
+      "sha256": "f7df52d007854039ed496b780d5812cfcd30208c4785e9a966226934b15bf599"
+    },
+    "llava_ov_0_5b/h2_attention_hull_stage0.json": {
+      "bytes": 170100,
+      "sha256": "7159b12d760a899d022044f833368d556517cb513adfb62c49668d202923a7c5"
+    },
+    "llava_ov_0_5b/phantom_depth.json": {
+      "bytes": 4211,
+      "sha256": "a08154287fe8e6da586161c1c4970641e087fccb6af8bfced7c76f8c57ce5761"
+    },
+    "llava_ov_0_5b/stage0_gates.json": {
+      "bytes": 475,
+      "sha256": "ecc2e7f67c3cb5ec6e2c1aa35c80ef4efcf9abd4ca89e38d8b2f1411759098d9"
+    },
+    "manifests/internvl3_2b_manifest.json": {
+      "bytes": 1400,
+      "sha256": "72c9eacb6f881170c6f1cea4566549c7dbd2970893b9a14ff46ddd62c6a4e72f"
+    },
+    "manifests/llava_ov_0_5b_manifest.json": {
+      "bytes": 1418,
+      "sha256": "2a3cc6615857c65ea1c50918077fbd0c9d8701029dba0f1eaaee44e77ddb7778"
+    },
+    "manifests/pixtral_12b_manifest.json": {
+      "bytes": 1404,
+      "sha256": "a4c5a252bb7d2b8279cc454f6d548e48e31aa64ada51ff278127f83b66525bde"
+    },
+    "manifests/qwen25_vl_7b_manifest.json": {
+      "bytes": 1404,
+      "sha256": "f04d6765d614cb4012bcb41512591e49023c3342874fb477ae7f602d7bd2f485"
+    },
+    "manifests/qwen3_vl_4b_manifest.json": {
+      "bytes": 1249,
+      "sha256": "375194dd21faefb07e4bf5a13d407ce9450cd847db433944e87f13445a074f64"
+    },
+    "pixtral_12b/baseline_stage0.json": {
+      "bytes": 42074,
+      "sha256": "02719432aa615af58938f44d7b984b173bbf88c3e51b7c7b23e30e8dc4ae5714"
+    },
+    "pixtral_12b/depth_subspace_summary.json": {
+      "bytes": 9065,
+      "sha256": "7c88a7bcd348457d03b5d3e884b432ea143e2d6b1c048d299fe352b918bad4ec"
+    },
+    "pixtral_12b/depth_subspaces.npz": {
+      "bytes": 2743386,
+      "sha256": "462e2457127ba7a0ad7305a0423438db6607da574f6d86b8096feaa10c8f5c43"
+    },
+    "pixtral_12b/h1_interventions_stage0.json": {
+      "bytes": 91734,
+      "sha256": "a2f3baf447a8a529e8af930bbe2628e27e78961f7d3d2288e38bbaa82d24ae23"
+    },
+    "pixtral_12b/h2_attention_hull_stage0.json": {
+      "bytes": 67675,
+      "sha256": "86330adf013910d8c410fe62d3b17615325be4255a9bd377f953ac2e5770b691"
+    },
+    "pixtral_12b/phantom_depth.json": {
+      "bytes": 4230,
+      "sha256": "7c82c79de23d8711bcff72a9f7bad0a86541b026fa4612f8f1a49cd882a58d80"
+    },
+    "pixtral_12b/stage0_gates.json": {
+      "bytes": 476,
+      "sha256": "be66ad28a3b94215e400bd57b00f53c6076886549a52e51c8afffc72d94481c5"
+    },
+    "qwen25_vl_7b/baseline_stage0.json": {
+      "bytes": 42217,
+      "sha256": "ca53b72e7e3da4be9b52d07fc1c26b80b640a9799d3568bb5d36ac398d7b8134"
+    },
+    "qwen25_vl_7b/depth_subspace_summary.json": {
+      "bytes": 8967,
+      "sha256": "56feb5076ba1d3684838c91a2a902b5af1d3ac6b0408accf301a63d1dbd994b2"
+    },
+    "qwen25_vl_7b/depth_subspaces.npz": {
+      "bytes": 1953145,
+      "sha256": "8e4a12621bab3a79574f32fa931f299c1330efbc9ccb26409bcdc00d5abfd2ec"
+    },
+    "qwen25_vl_7b/h1_interventions_stage0.json": {
+      "bytes": 91962,
+      "sha256": "7f58c3ce5b50b7451d1be4b4144a4a17322e8dd41b3efa4ca31ed537663ae817"
+    },
+    "qwen25_vl_7b/h2_attention_hull_stage0.json": {
+      "bytes": 135602,
+      "sha256": "455b91d140dcf21e390d309f5171109185c688da1059c17973a90a3574273c25"
+    },
+    "qwen25_vl_7b/phantom_depth.json": {
+      "bytes": 4169,
+      "sha256": "c3b6dd301bab7d4076d515cdfd1877d5755e37cce4c1994cbae5f4d81a36e82d"
+    },
+    "qwen25_vl_7b/stage0_gates.json": {
+      "bytes": 435,
+      "sha256": "1c5ddbb904934ca0f0faff2d0a0256f1c2e7c90c78962981002d7fc3bc4f305e"
+    },
+    "qwen3_vl_4b/baseline_stage0.json": {
+      "bytes": 42095,
+      "sha256": "cc24e8798e5b9ceea04d6d3d2cc782ae94ad94359d01882f4041eae4c3df21b0"
+    },
+    "qwen3_vl_4b/depth_subspace_summary.json": {
+      "bytes": 8938,
+      "sha256": "25b3bf4eed3d1122bec317f0966dc943511ed76835cec81c334a9ac8c6e4627b"
+    },
+    "qwen3_vl_4b/depth_subspaces.npz": {
+      "bytes": 1243880,
+      "sha256": "1391ef5c013cc0777489cd71e7e575fd9acfbb1491da2a106922032bfbfcfb57"
+    },
+    "qwen3_vl_4b/h1_interventions_stage0.json": {
+      "bytes": 91473,
+      "sha256": "05b5d5b2d728b377bb7e9742bdd63f08a787c9e7ee7a176efc0eb2002409b971"
+    },
+    "qwen3_vl_4b/phantom_depth.json": {
+      "bytes": 4173,
+      "sha256": "49d3a395d825cb92467c9475927269a568d9f6505c97d98b58caf56d4158220c"
+    },
+    "qwen3_vl_4b/stage0_gates.json": {
+      "bytes": 466,
+      "sha256": "de762998ea9774852408bcb64840a12f475aad0b28765e8ca40394225c9cb090"
+    }
+  },
+  "generated_at_utc": "2026-12-05T04:12:29.810484+00:00",
+  "metadata": {
+    "llm_backbones": 2,
+    "models": [
+      "internvl3_2b",
+      "llava_ov_0_5b",
+      "pixtral_12b",
+      "qwen25_vl_7b",
+      "qwen3_vl_4b"
+    ],
+    "project": "CONSTANCY-TAX v1.1",
+    "vlm_families": 4
+  },
+  "schema_version": "constancy-tax-manifest-v1.1"
+}

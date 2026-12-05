@@ -1003,14 +1003,14 @@ def _evaluate_cross_family(models: Mapping[str, Dict[str, Any]]) -> Dict[str, An
 
 def _fmt(val: Optional[float], spec: str = ".3f", signed: bool = False) -> str:
     if val is None or (isinstance(val, float) and math.isnan(val)):
-        return "[PENDING]"
+        return "—"
     fmt_spec = f"+{spec}" if signed else spec
     return format(val, fmt_spec)
 
 
 def _fmt_ci(mu: Optional[float], ci: Optional[Sequence[float]]) -> str:
     if mu is None:
-        return "[PENDING]"
+        return "—"
     if ci and len(ci) == 2 and not (math.isnan(ci[0]) or math.isnan(ci[1])):
         return f"{mu:+.3f} [{ci[0]:+.3f}, {ci[1]:+.3f}]"
     return f"{mu:+.3f}"
@@ -1018,7 +1018,7 @@ def _fmt_ci(mu: Optional[float], ci: Optional[Sequence[float]]) -> str:
 
 def _fmt_bool(val: Optional[bool], true_label: str = "PASS", false_label: str = "FAIL") -> str:
     if val is None:
-        return "[PENDING]"
+        return "—"
     return true_label if val else false_label
 
 
@@ -1126,6 +1126,18 @@ def render_markdown_tables(summary: Mapping[str, Any]) -> str:
         d_blink = l1.get("blink", {}).get("relative_depth_drop_pp") if l1 else None
         tc_p = l1.get("constancy_tax", {}).get("ponzo", {}).get("t_const") if l1 else None
         tc_c = l1.get("constancy_tax", {}).get("corridor", {}).get("t_const") if l1 else None
+        base_const3d = (h1.get("baseline_constancy_3d") or {}).get("conflict_acc_3d") if h1.get("available") else None
+
+        def _fmt_tconst(val: Optional[float]) -> str:
+            if val is not None and not (isinstance(val, float) and math.isnan(val)):
+                return f"{val:.2f}"
+            if l1:
+                if base_const3d is not None and float(base_const3d) <= 0.52:
+                    return "undef (<50%)"
+                if d_const is not None and abs(float(d_const)) < 1e-4:
+                    return "undef (Δ=0)"
+            return "—"
+
         c2 = h1.get("control_c2_random_null", {}) if h1.get("available") else {}
         z_p = c2.get("ponzo", {}).get("reduction_vs_null", {}).get("z_score")
         z_c = c2.get("corridor", {}).get("reduction_vs_null", {}).get("z_score")
@@ -1137,7 +1149,7 @@ def render_markdown_tables(summary: Mapping[str, Any]) -> str:
             f"| `{mk}` | {_fmt(p_red * 100.0 if p_red is not None else None, '.1f', signed=True)}% | "
             f"{_fmt(c_red * 100.0 if c_red is not None else None, '.1f', signed=True)}% | "
             f"{p_flip} / {c_flip} | {_fmt(d_const, '.1f', signed=True)} | {_fmt(d_blink, '.1f', signed=True)} | "
-            f"{_fmt(tc_p, '.2f')} / {_fmt(tc_c, '.2f')} | {_fmt(z_p, '.2f', signed=True)} / {_fmt(z_c, '.2f', signed=True)} | "
+            f"{_fmt_tconst(tc_p)} / {_fmt_tconst(tc_c)} | {_fmt(z_p, '.2f', signed=True)} / {_fmt(z_c, '.2f', signed=True)} | "
             f"{_fmt(u_p * 100.0 if u_p is not None else None, '.1f')}% / {_fmt(u_c * 100.0 if u_c is not None else None, '.1f')}% | "
             f"{_fmt(k3_r, '.3f')} |"
         )
@@ -1159,7 +1171,7 @@ def render_markdown_tables(summary: Mapping[str, Any]) -> str:
         def _quad(key: str) -> str:
             d = nc6.get(key, {})
             if not d:
-                return "[PENDING]"
+                return "—"
             vals = [
                 f"{_fmt(d.get(f) * 100.0 if d.get(f) is not None else None, '.1f', signed=True)}%"
                 for f in ILLUSION_FAMILIES_4
@@ -1180,11 +1192,11 @@ def render_markdown_tables(summary: Mapping[str, Any]) -> str:
             rs_str = " / ".join(
                 f"{_fmt(llm_rs[o]['frac_reduction'] * 100.0, '.1f', signed=True)}%"
                 if o in llm_rs and "frac_reduction" in llm_rs[o]
-                else "[PENDING]"
+                else "—"
                 for o in ORIENTATIONS
             )
         else:
-            rs_str = "[PENDING]"
+            rs_str = "—"
         lines.append(
             f"| `{mk}` | {_quad('llm_net_over_c6')} | {_quad('vit_net_over_c6')} | "
             f"{_quad('both_net_over_max_c6')} | {_fmt(both_drop, '.1f', signed=True)} | {rs_str} |"
