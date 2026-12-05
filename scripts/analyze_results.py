@@ -1306,7 +1306,7 @@ def render_markdown_tables(summary: Mapping[str, Any]) -> str:
     lines.append("## Table 1: Blank-Canvas Acuity (G0-1 / C1) & Baseline 4-Orientation Psychometric PSE (G0-2)")
     lines.append("")
     lines.append(
-        "| Model | Family | Blank $\\beta_0$ | Blank $R^2$ | $|\\mu_{\\text{ctrl}}|$ | Blind $|\\Delta\\ell|$ | "
+        "| Model | Family | Blank $\\beta_0$ | Blank $R^2$ | $\\lvert\\mu_{\\text{ctrl}}\\rvert$ | Blind $\\lvert\\Delta\\ell\\rvert$ | "
         "Ponzo $\\mu_{\\text{PSE}}$ [95% CI] (Ori) | Corridor $\\mu_{\\text{PSE}}$ [95% CI] (Ori) | "
         "Müller-Lyer $\\mu_{\\text{PSE}}$ [95% CI] (Ori) | Ebbinghaus $\\mu_{\\text{PSE}}$ [95% CI] (Ori) | Stage-0 |"
     )
@@ -1346,7 +1346,7 @@ def render_markdown_tables(summary: Mapping[str, Any]) -> str:
     lines.append("")
     lines.append(
         "| Model | Peak Layer ($\\mathcal{L}^*$) | Rank $k$ | 3D Val AUC | Peak Pos $R^2$ | Peak Size $R^2$ (Max Win.) | G0-3 | "
-        "$\\max|\\cos(\\mathbf{U}_\\perp, \\Delta W_U)|$ | Phantom Spearman $\\rho$ ($p$-val, $n$) |"
+        "$\\max\\lvert\\cos(\\mathbf{U}_\\perp, \\Delta W_U)\\rvert$ | Phantom Spearman $\\rho$ ($p$-val, $n$) |"
     )
     lines.append("|---|---:|---:|---:|---:|---:|---|---:|---|")
     for mk, m in sorted(models.items()):
@@ -1388,7 +1388,7 @@ def render_markdown_tables(summary: Mapping[str, Any]) -> str:
     lines.append(f"## Table 3: H1 Cached-Target Affine Clamp ($\\lambda \\in \\{{{lam_hdr}\\}}$), Constancy Tax $\\mathcal{{T}}_{{\\text{{const}}}}$, & Controls C2/C3/K3")
     lines.append("")
     lines.append(
-        "| Model | $\\lambda=1$ Ponzo $\\Delta|\\%|$ | $\\lambda=1$ Corridor $\\Delta|\\%|$ | $\\lambda=2$ Sign Flip (P/C) | "
+        "| Model | $\\lambda=1$ Ponzo $\\Delta\\lvert\\%\\rvert$ | $\\lambda=1$ Corridor $\\Delta\\lvert\\%\\rvert$ | $\\lambda=2$ Sign Flip (P/C) | "
         "3D Const. Drop (Base$-$Int., pp) | BLINK Depth Drop (Base$-$Int., pp) | $\\mathcal{T}_{\\text{const}}$ (P / C) | "
         "C2 Null $t_{\\text{pred}}$ ($p$, $n$) P / C | C3 $\\mathbf{U}_{\\text{pos}}$ Red. (P / C) | K3 $\\min \\beta_0(\\lambda)/\\beta_0(0)$ |"
     )
@@ -1535,7 +1535,83 @@ def render_markdown_tables(summary: Mapping[str, Any]) -> str:
             f"**{_fmt_bool(info['K5_vlm_general_pass'], 'VLM-GENERAL', 'NOT GENERAL')}** |"
         )
     lines.append("")
-    return "\n".join(lines)
+    return _github_safe_markdown_math("\n".join(lines))
+
+
+def _github_safe_markdown_math(md: str) -> str:
+    """Wrap GitHub-fragile inline `$...$` expressions in `$`...`$` so GFM never mangles `_`, `%`, or `-`."""
+    out: List[str] = []
+    in_fence = False
+    in_display = False
+    for line in md.splitlines(keepends=True):
+        stripped = line.lstrip()
+        if stripped.startswith("```"):
+            in_fence = not in_fence
+            out.append(line)
+            continue
+        if in_fence:
+            out.append(line)
+            continue
+        if stripped.startswith("$$"):
+            if stripped.rstrip().endswith("$$") and len(stripped.strip()) > 4:
+                inner_d = stripped.strip()[2:-2].strip()
+                out.append(f"$$\n{inner_d}\n$$\n")
+            else:
+                in_display = not in_display
+                out.append(line)
+            continue
+        if in_display:
+            out.append(line)
+            continue
+        res: List[str] = []
+        i, n = 0, len(line)
+        while i < n:
+            if line[i : i + 2] == "$`":
+                end = line.find("`$", i + 2)
+                if end != -1:
+                    res.append(line[i : end + 2])
+                    i = end + 2
+                    continue
+            if line[i] == "`":
+                j = i
+                while j < n and line[j] == "`":
+                    j += 1
+                ticks = line[i:j]
+                end = line.find(ticks, j)
+                if end != -1:
+                    res.append(line[i : end + len(ticks)])
+                    i = end + len(ticks)
+                    continue
+            if line[i] == "$" and (i == 0 or line[i - 1] != "\\"):
+                j = i + 1
+                found = -1
+                while j < n:
+                    if line[j] == "\\" and j + 1 < n:
+                        j += 2
+                        continue
+                    if line[j] == "$":
+                        found = j
+                        break
+                    j += 1
+                if found != -1 and found > i + 1:
+                    inner = line[i + 1 : found]
+                    if "`" not in inner and not inner[0].isspace() and not inner[-1].isspace():
+                        prev_ch = line[i - 1] if i > 0 else " "
+                        next_ch = line[found + 1] if found + 1 < n else " "
+                        needs = (
+                            any(c in inner for c in ("_", "%", "*", "{", "}", "\\", "|"))
+                            or prev_ch == "-"
+                            or prev_ch.isalnum()
+                            or next_ch == "-"
+                            or next_ch.isalnum()
+                        )
+                        res.append(f"$`{inner}`$" if needs else line[i : found + 1])
+                        i = found + 1
+                        continue
+            res.append(line[i])
+            i += 1
+        out.append("".join(res))
+    return "".join(out)
 
 
 def run_analysis(
