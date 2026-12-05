@@ -2,6 +2,8 @@
 
 **The Constancy Tax in Silicon: Testing Gregory's Law Against 2D Attention-Hull Leakage Across Vision-Language Architectures**
 
+> **AI Involvement Disclosure:** This project, codebase, experimental pipeline, audit loop, and paper were created with **heavy AI involvement** under human direction and approval. See [AI Involvement & Transparency Disclosure](#ai-involvement--transparency-disclosure) below.
+
 [![CI](https://github.com/M1Vj/constancy-tax/actions/workflows/ci.yml/badge.svg)](https://github.com/M1Vj/constancy-tax/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Pre-Registered](https://img.shields.io/badge/protocol-CONSTANCY--TAX%20v1.1-informational)](PREREGISTRATION.md)
@@ -117,6 +119,10 @@ python3 -m constancy_tax.runner \
 ```
 
 ---
+
+## AI Involvement & Transparency Disclosure
+
+This repository and accompanying manuscript were produced with **heavy AI involvement** across ideation and literature synthesis, experimental design, software implementation, remote GPU run orchestration, statistical verification, figure generation, adversarial auditing, and writing/editing—directed, overseen, and approved for release by the human author. Every quantitative claim is backed by executed code and SHA-256 verified manifests in `results/`.
 
 ## Citation & License
 

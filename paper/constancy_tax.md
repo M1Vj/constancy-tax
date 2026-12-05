@@ -3,6 +3,8 @@
 **CONSTANCY-TAX v1.1 — Pre-Registered White-Box Causal Study**  
 *Empirical Release: 5 Open-Weight VLMs · 4 Vision-Encoder Families · 2 LLM Backbones (`Qwen` & `Mistral`) · SHA-256 Verified Artifacts*
 
+> **AI Involvement Disclosure:** This study was produced with heavy AI agent involvement across literature review, hypothesis refinement, experimental software implementation, remote GPU orchestration, statistical verification, figure generation, adversarial auditing, and manuscript drafting under human direction, oversight, and release approval. See [Section 6.4](#64-ai-involvement--transparency-disclosure) for full details.
+
 ---
 
 ## Abstract
@@ -304,6 +306,18 @@ Our pre-registered double-dissociation shootout refutes both monolithic narrativ
 
 ### 6.3 Limitations & Future Work
 Four clear limitations bound the current Stage-0 release (summarized in Section 4's Deviation Table): (i) larger pre-registered scaling endpoints (`Qwen2.5-VL-3B`, `Qwen2.5-VL-32B`, `Qwen3-VL-8B`, `InternVL3-8B`, `LLaVA-OV-7B`), `21`-ratio Core sweeps, `10`-seed C2 random nulls, `HallusionBench`, $`L_{\text{hull}}`$, and re-execution of the quarantined `Qwen2.5-VL-7B` ViT H2 arms, matched-$`n=32`$ H2 3D constancy, and wider-margin `100%`-matched Corridor C6 controls remain queued future GPU work; (ii) `Qwen3-VL-4B`'s H1 window (`[14, 17, 21]`) retains `0.200–0.295` residual 2D size variance (`G0-3 FAIL`), requiring higher-$`N`$ disjoint nuisance orthogonalization (already patched in `src/constancy_tax/runner.py`); (iii) causal evaluations use single-token forced-choice prefill scoring (`max_new_tokens=1`) for exact log-odds calibration rather than multi-turn chain-of-thought reasoning; and (iv) because baseline 3D physical size constancy is below chance on 4/5 models, future work should first fine-tune or steer VLMs to achieve high 3D physical size constancy (`> 85%` on conflict scenes) and test whether **inducing** genuine 3D constancy *causes* Gregory-like 2D perspective illusions to emerge in silicon.
+
+### 6.4 AI Involvement & Transparency Disclosure
+
+This research artifact was created with **heavy AI involvement** end to end. Under the human author's direction, oversight, and final approval, autonomous AI research and coding agents performed substantial work across:
+
+- literature surveying, pre-registration refinement, and mathematical/intervention design;
+- implementing the stimulus engine, white-box VLM hook/clamping codebase (`src/constancy_tax/`, `scripts/`, `tests/`), SHA-256 manifest signing, and automated figure/table pipelines;
+- orchestrating remote GPU evaluations across all five open-weight VLMs and verifying numerical parity against committed manifests;
+- conducting multi-round adversarial code, statistics, figure, and security audits; and
+- drafting, revising, and formatting this manuscript and repository documentation.
+
+All reported numbers are grounded directly in executed GPU manifests checked into `results/` (not fabricated or extrapolated by any language model). Readers, reviewers, and downstream users should evaluate this paper and codebase with explicit awareness of its heavily AI-assisted creation and verify claims against the reproducible scripts and SHA-256 manifests.
 
 ---
 
