@@ -27,10 +27,9 @@ Successive application of $`(\mathbf{I}_d - \lambda \mathbf{U}_\perp^{(\ell)} (\
 1. **Pass 1 (Clean Cache):** For edited visual tokens $`i \in \mathcal{V}_{\text{edit}}`$ and every $`\ell \in \mathcal{L}^*`$, record $`\mathbf{z}_{\text{clean},i}^{(\ell)} = (\mathbf{U}_\perp^{(\ell)})^\top (\mathbf{h}_{\text{clean},i}^{(\ell)} - \boldsymbol{\mu}_0^{(\ell)})`$.
 2. **Pass 2 (Idempotent Multi-Layer Clamp):** For every $`\ell \in \mathcal{L}^*`$, replace only the current $`\mathbf{U}_\perp^{(\ell)}`$ component with $`(1 - \lambda)\mathbf{z}_{\text{clean},i}^{(\ell)}`$:
 
-$$
+```math
 \mathbf{h}_i'^{(\ell)} = \mathbf{h}_i^{(\ell)} - \mathbf{U}_\perp^{(\ell)} (\mathbf{U}_\perp^{(\ell)})^\top (\mathbf{h}_i^{(\ell)} - \boldsymbol{\mu}_0^{(\ell)}) + (1 - \lambda)\,\mathbf{U}_\perp^{(\ell)} \mathbf{z}_{\text{clean},i}^{(\ell)}, \qquad \lambda \in \{0, 0.5, 1.0, 1.5, 2.0\}.
-$$
-
+```
 Verified by 0-CU unit tests for $`|\mathcal{L}^*| \in \{1, 2, 3, 4\}`$ and all $`\lambda \in [0, 2]`$. It preserves the centered norm $`\|\mathbf{h}' - \boldsymbol{\mu}_0\|_2`$ at $`\lambda = 2`$, and on `Qwen3-VL-8B-Instruct` it enforces $`\ell \ge 3`$ post-DeepStack.
 
 ### 2.2 Exact Per-Architecture Coordinate-to-Token Mapping & 32B Consolidation
